@@ -469,7 +469,50 @@ def render_heldout_vs_v1(v1: dict[str, object], heldout: dict[str, object]) -> s
     return " ".join(sentences) + "\n"
 
 
-def render_v2_section(payload: dict[str, object]) -> str:
+def _row_combined(row: dict[str, object]) -> float | None:
+    score = row.get("combined")
+    if isinstance(score, (int, float)):
+        return float(score)
+    return None
+
+
+def v2_honesty_paragraph(v2: dict[str, object], first_heldout: dict[str, object]) -> str:
+    """Reading of the printed v2 results. It does not change scores or bands."""
+    rows = _pairs(v2)
+    positive = [row for row in rows if row.get("kind") in {"vendored_copy", "same_lineage"}]
+    vendored = sum(1 for row in positive if row.get("kind") == "vendored_copy")
+    baselines = v2.get("baselines")
+    if not isinstance(baselines, dict):
+        raise SystemExit("held-out v2 baselines are missing")
+    difflib_block = baselines.get("difflib_ratio")
+    if not isinstance(difflib_block, dict):
+        raise SystemExit("difflib baseline is missing")
+    same_lineage = [row for row in rows if row.get("kind") == "same_lineage" and _row_combined(row) is not None]
+    independent = [row for row in rows if row.get("kind") == "independent" and _row_combined(row) is not None]
+    if not same_lineage or not independent:
+        raise SystemExit("held-out v2 is missing a combined score")
+    lowest = min(same_lineage, key=lambda row: _row_combined(row) or 0.0)
+    highest = max(independent, key=lambda row: _row_combined(row) or 0.0)
+    token = _fmt(_full_auc(first_heldout, "token_fingerprint"))
+    structural = _fmt(_full_auc(first_heldout, "structural"))
+    rare = _fmt(_full_auc(first_heldout, "rare_artifacts"))
+    if lowest.get("id") == "newspaper4k_0.9.6_vs_newspaper_0.0.9":
+        lowest_name = "newspaper4k vs newspaper"
+    else:
+        lowest_name = f"`{lowest.get('id')}`"
+    return (
+        f"Held-out v2 is mostly vendored copies, {vendored} of the {len(positive)} positive pairs, "
+        f"and difflib ratio scores AUC {_fmt(difflib_block.get('full_auc'))} on it. "
+        "The set shows that Lineage separates near-verbatim copies. It says little about rewrites. "
+        "That was the hard case in the first held-out set, where the scored signal AUCs were "
+        f"{token}, {structural}, and {rare}. "
+        "The margin here is thin: the lowest combined score on a same-lineage pair is "
+        f"{_fmt(_row_combined(lowest))} ({lowest_name}), and the highest combined score "
+        f"on an independent pair is {_fmt(_row_combined(highest))}."
+    )
+
+
+def render_v2_section(payload: dict[str, object], first_heldout: dict[str, object]) -> str:
     signals = _signals(payload)
     baselines = payload.get("baselines")
     combined = payload.get("combined")
@@ -493,6 +536,8 @@ def render_v2_section(payload: dict[str, object]) -> str:
     lines.extend(_summary_table("#### Combined score", {"combined": combined}, (("combined", "Combined"),)))
     lines.append("")
     lines.extend(_summary_table("#### Baselines", baselines, BASELINE_NAMES))
+    lines.append("")
+    lines.append(v2_honesty_paragraph(payload, first_heldout))
     lines.extend(
         [
             "",
@@ -520,7 +565,7 @@ def evaluation_block(v1: dict[str, object], heldout: dict[str, object]) -> str:
     held_section = render_heldout_section(heldout).rstrip()
     parts = [lead, v1_section, held_section]
     if V2_PATH.is_file():
-        parts.append(render_v2_section(_load(V2_PATH)).rstrip())
+        parts.append(render_v2_section(_load(V2_PATH), heldout).rstrip())
     return "\n\n".join(parts) + "\n"
 
 

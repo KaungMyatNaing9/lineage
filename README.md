@@ -195,6 +195,8 @@ Equal-weight mean of token fingerprints, structural similarity, rare artifacts, 
 | Token-set Jaccard | 0.996 | 0.260 / 1.000 / 1.000 (16) | 0.079 / 0.198 / 0.272 (15) |
 | difflib ratio | 1.000 | 0.038 / 1.000 / 1.000 (16) | 0.002 / 0.009 / 0.014 (15) |
 
+Held-out v2 is mostly vendored copies, 13 of the 16 positive pairs, and difflib ratio scores AUC 1.000 on it. The set shows that Lineage separates near-verbatim copies. It says little about rewrites. That was the hard case in the first held-out set, where the scored signal AUCs were 0.700, 0.733, and 0.900. The margin here is thin: the lowest combined score on a same-lineage pair is 0.105 (newspaper4k vs newspaper), and the highest combined score on an independent pair is 0.097.
+
 | Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib | Combined |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | jaraco_context_5.3.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |

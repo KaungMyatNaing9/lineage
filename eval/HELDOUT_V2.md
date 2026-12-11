@@ -6,6 +6,12 @@ Lineage does not decide authorship. A vendored-copy or same-lineage label is a d
 
 The earlier held-out set in `eval/HELDOUT.md` was already scored. It is not used to choose the combined score. That score was fixed from the v1 set alone.
 
+## What the printed scores show
+
+This note was added after the one scoring run. It does not change the pairs, the weights, or the bands.
+
+Held-out v2 is mostly vendored copies, 13 of the 16 positive pairs, and difflib ratio scores AUC 1.000 on it. The set shows that Lineage separates near-verbatim copies. It says little about rewrites. That was the hard case in the first held-out set, where the scored signal AUCs were 0.700, 0.733, and 0.900. The margin here is thin: the lowest combined score on a same-lineage pair is 0.105 (newspaper4k vs newspaper), and the highest combined score on an independent pair is 0.097.
+
 ## Rules fixed before scoring
 
 1. This set does not reuse a repository from v1 or from `eval/HELDOUT.md`.
