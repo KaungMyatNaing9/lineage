@@ -163,6 +163,71 @@ with the leading license header left out.
 | webcolors_24.8.0_vs_colour_0.1.5 | independent | 0.000 | 0.012 | 0.165 | n/a | 0.142 | 0.006 |
 | python_ulid_3.0.0_vs_ulid_py_1.1.0 | independent | 0.036 | 0.130 | 0.048 | n/a | 0.290 | 0.033 |
 | mistune_3.4.0_vs_markdown2_2.5.6 | independent | 0.001 | 0.070 | 0.015 | n/a | 0.199 | 0.009 |
+
+### Held-out v2
+
+Numbers below are formatted from `eval/results_heldout_v2.json`.
+This set is separate from v1 and from the first held-out set.
+The 0.10 / 0.30 / 0.60 bands were not changed. v1 did not justify a change.
+It does not decide authorship.
+
+Equal-weight mean of token fingerprints, structural similarity, rare artifacts, test cases, and token-set Jaccard. A missing score is left out and the mean uses only the values that exist. difflib stays a baseline and is not mixed in. The weights were fixed from the v1 set, where a reorganized fork can keep names, structure, and artifacts while token fingerprints fall. Bands were not changed.
+
+#### Old signals
+
+| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |
+| --- | ---: | --- | --- |
+| Token fingerprints | 0.996 | 0.002 / 1.000 / 1.000 (16) | 0.000 / 0.000 / 0.004 (15) |
+| Structural | 0.996 | 0.050 / 1.000 / 1.000 (16) | 0.000 / 0.019 / 0.062 (15) |
+| Rare artifacts | 1.000 | 0.108 / 1.000 / 1.000 (16) | 0.003 / 0.026 / 0.057 (15) |
+| Test cases | n/a | 1.000 / 1.000 / 1.000 (1) | n/a / n/a / n/a (0) |
+
+#### Combined score
+
+| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |
+| --- | ---: | --- | --- |
+| Combined | 1.000 | 0.105 / 1.000 / 1.000 (16) | 0.024 / 0.058 / 0.097 (15) |
+
+#### Baselines
+
+| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |
+| --- | ---: | --- | --- |
+| Token-set Jaccard | 0.996 | 0.260 / 1.000 / 1.000 (16) | 0.079 / 0.198 / 0.272 (15) |
+| difflib ratio | 1.000 | 0.038 / 1.000 / 1.000 (16) | 0.002 / 0.009 / 0.014 (15) |
+
+| Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib | Combined |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| jaraco_context_5.3.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| jaraco_functools_4.0.1_vs_setuptools | vendored_copy | 0.681 | 1.000 | 0.887 | n/a | 0.938 | 0.896 | 0.877 |
+| jaraco_text_3.12.1_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| jaraco_collections_5.1.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| zipp_3.19.2_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| inflect_7.3.1_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| backports_tarfile_1.2.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| packaging_24.1_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| wheel_0.43.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| importlib_metadata_8.0.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| importlib_resources_6.4.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 |
+| typeguard_4.3.0_vs_setuptools | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 | 1.000 |
+| more_itertools_10.3.0_vs_setuptools | vendored_copy | 0.810 | 1.000 | 0.984 | n/a | 0.980 | 0.931 | 0.944 |
+| queues_jezdez_vs_mcroydon | same_lineage | 0.353 | 0.728 | 0.887 | n/a | 0.911 | 0.924 | 0.720 |
+| pylsp_jsonrpc_1.1.2_vs_palantir_0.4.0 | same_lineage | 0.624 | 0.735 | 0.947 | n/a | 0.937 | 0.953 | 0.811 |
+| newspaper4k_0.9.6_vs_newspaper_0.0.9 | same_lineage | 0.002 | 0.050 | 0.108 | n/a | 0.260 | 0.038 | 0.105 |
+| requests_2.32.3_vs_httpx_0.27.2 | independent | 0.004 | 0.062 | 0.049 | n/a | 0.272 | 0.011 | 0.097 |
+| jsonschema_4.23.0_vs_fastjsonschema_2.20.0 | independent | 0.000 | 0.013 | 0.038 | n/a | 0.237 | 0.003 | 0.072 |
+| schema_0.7.5_vs_voluptuous_0.15.2 | independent | 0.002 | 0.008 | 0.014 | n/a | 0.203 | 0.013 | 0.056 |
+| xmltodict_0.14.2_vs_untangle_1.2.1 | independent | 0.000 | 0.000 | 0.057 | n/a | 0.201 | 0.007 | 0.064 |
+| cssselect_1.2.0_vs_cssselect2_0.7.0 | independent | 0.000 | 0.018 | 0.022 | n/a | 0.254 | 0.010 | 0.074 |
+| markdown_it_py_3.0.0_vs_mistletoe_1.4.0 | independent | 0.001 | 0.031 | 0.027 | n/a | 0.226 | 0.004 | 0.071 |
+| schedule_1.2.2_vs_apscheduler_3.10.4 | independent | 0.000 | 0.019 | 0.009 | n/a | 0.175 | 0.012 | 0.051 |
+| dotenv_1.0.1_vs_envparse | independent | 0.000 | 0.000 | 0.028 | n/a | 0.194 | 0.014 | 0.055 |
+| click_8.1.7_vs_docopt_0.6.2 | independent | 0.000 | 0.013 | 0.003 | n/a | 0.079 | 0.003 | 0.024 |
+| simplejson_3.19.3_vs_ujson_5.10.0 | independent | 0.002 | 0.014 | 0.054 | n/a | 0.140 | 0.002 | 0.053 |
+| peewee_3.17.6_vs_pony_0.7.17 | independent | 0.001 | 0.050 | 0.026 | n/a | 0.154 | 0.009 | 0.058 |
+| loguru_0.7.2_vs_structlog_24.4.0 | independent | 0.001 | 0.021 | 0.029 | n/a | 0.225 | 0.009 | 0.069 |
+| tqdm_4.66.5_vs_alive_progress_3.1.5 | independent | 0.000 | 0.027 | 0.017 | n/a | 0.198 | 0.007 | 0.061 |
+| dateutil_2.9.0_vs_arrow_1.3.0 | independent | 0.000 | 0.030 | 0.016 | n/a | 0.166 | 0.006 | 0.053 |
+| jellyfish_1.1.0_vs_rapidfuzz_3.9.7 | independent | 0.000 | 0.044 | 0.012 | n/a | 0.088 | 0.010 | 0.036 |
 <!-- eval-results:end -->
 
 Held-out repositories are listed with URL, commit, and license in `eval/HELDOUT.md`. Those rules were fixed before that set was scored. Clones and downloads go only to `eval/cache/`, which is not committed.
@@ -179,6 +244,12 @@ Score the held-out set with:
 python eval/run_eval.py --heldout
 ```
 
+Score held-out v2 with:
+
+```bash
+python eval/run_eval.py --heldout-v2
+```
+
 `python eval/render_readme.py` rewrites the tables above from the JSON files. `python eval/render_readme.py --check` fails if the README and the JSON disagree.
 
 `--fetch` clones the permissive repositories listed for v1 and downloads CPython's vendored `tomllib` files. Those third-party trees are cached under `eval/cache/` and are not committed. The synthetic half does not need a network connection. `tests/test_eval_synthetic.py` checks that the synthetic separation still holds.
@@ -187,7 +258,7 @@ python eval/run_eval.py --heldout
 
 ```bash
 pytest
-ruff check src tests eval/run_eval.py eval/render_readme.py
+ruff check src tests eval/run_eval.py eval/render_readme.py eval/heldout_v2.py
 mypy src
 python eval/render_readme.py --check
 ```

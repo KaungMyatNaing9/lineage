@@ -148,6 +148,50 @@ def baseline_scores(left: Path, right: Path) -> dict[str, float | None]:
     }
 
 
+# Equal weights, fixed from the v1 set before held-out v2 was scored.
+# On that set this mean had AUC 1.000, full minimum 0.616 (the graingert/tomli
+# fork, whose token score is 0.135), and independent maximum 0.092.
+# difflib is left out: its v1 full minimum was 0.092, below an independent pair.
+COMBINED_PARTS = (
+    "token_fingerprint",
+    "structural",
+    "rare_artifacts",
+    "test_cases",
+    "token_jaccard",
+)
+COMBINED_DEFINITION = (
+    "Equal-weight mean of token fingerprints, structural similarity, rare artifacts, "
+    "test cases, and token-set Jaccard. A missing score is left out and the mean uses "
+    "only the values that exist. difflib stays a baseline and is not mixed in. "
+    "The weights were fixed from the v1 set, where a reorganized fork can keep names, "
+    "structure, and artifacts while token fingerprints fall. Bands were not changed."
+)
+
+
+def combined_score(row: dict[str, object]) -> float | None:
+    """Mean of the available Lineage signals and token-set Jaccard."""
+    values: list[float] = []
+    signals = row.get("signals")
+    if isinstance(signals, dict):
+        for name in COMBINED_PARTS:
+            if name == "token_jaccard":
+                continue
+            payload = signals.get(name)
+            if not isinstance(payload, dict):
+                continue
+            score = payload.get("score")
+            if isinstance(score, (int, float)):
+                values.append(float(score))
+    baselines = row.get("baselines")
+    if isinstance(baselines, dict):
+        jaccard = baselines.get("token_jaccard")
+        if isinstance(jaccard, (int, float)):
+            values.append(float(jaccard))
+    if not values:
+        return None
+    return sum(values) / len(values)
+
+
 def _copy_project(source: Path, dest: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
@@ -1112,6 +1156,18 @@ def _git_env() -> dict[str, str]:
     return env
 
 
+def _is_full_sha(rev: str) -> bool:
+    return len(rev) == 40 and all(character in "0123456789abcdef" for character in rev)
+
+
+def _run_git(args: list[str], name: str) -> None:
+    try:
+        subprocess.run(args, check=True, timeout=180, capture_output=True, text=True, env=_git_env())
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or "").strip()
+        raise RuntimeError(f"git failed for {name}: {detail}") from exc
+
+
 def _clone_pinned(source: dict[str, object]) -> Path:
     name = str(source["name"])
     commit = str(source["commit"])
@@ -1122,8 +1178,15 @@ def _clone_pinned(source: dict[str, object]) -> Path:
     if dest.exists():
         shutil.rmtree(dest)
     print(f"clone {name}", file=sys.stderr)
-    try:
-        subprocess.run(
+    rev = str(source["requested_rev"])
+    if _is_full_sha(rev):
+        dest.mkdir(parents=True, exist_ok=True)
+        _run_git(["git", "init", "-q", str(dest)], name)
+        _run_git(["git", "-C", str(dest), "remote", "add", "origin", str(source["url"])], name)
+        _run_git(["git", "-C", str(dest), "fetch", "--quiet", "--depth", "1", "origin", rev], name)
+        _run_git(["git", "-C", str(dest), "checkout", "--quiet", "--detach", "FETCH_HEAD"], name)
+    else:
+        _run_git(
             [
                 "git",
                 "clone",
@@ -1131,19 +1194,12 @@ def _clone_pinned(source: dict[str, object]) -> Path:
                 "--depth",
                 "1",
                 "--branch",
-                str(source["requested_rev"]),
+                rev,
                 str(source["url"]),
                 str(dest),
             ],
-            check=True,
-            timeout=180,
-            capture_output=True,
-            text=True,
-            env=_git_env(),
+            name,
         )
-    except subprocess.CalledProcessError as exc:
-        detail = (exc.stderr or exc.stdout or "").strip()
-        raise RuntimeError(f"clone of {name} failed: {detail}") from exc
     sha = subprocess.run(
         ["git", "-C", str(dest), "rev-parse", "HEAD"],
         check=True,
@@ -1252,15 +1308,155 @@ def render_heldout_markdown(
     return "\n".join(lines)
 
 
+def _combined_values(rows: list[dict[str, object]], kinds: set[str]) -> list[float]:
+    found: list[float] = []
+    for row in rows:
+        if row["kind"] not in kinds:
+            continue
+        score = row.get("combined")
+        if isinstance(score, (int, float)):
+            found.append(float(score))
+    return found
+
+
+def summarize_combined(rows: list[dict[str, object]]) -> dict[str, object]:
+    positive = _combined_values(rows, TOKEN_FULL)
+    negative = _combined_values(rows, INDEPENDENT)
+    return {
+        "definition": COMBINED_DEFINITION,
+        "full_auc": _auc(positive, negative),
+        "full": _spread(positive),
+        "independent": _spread(negative),
+    }
+
+
+def _assert_heldout_v2_disjoint() -> None:
+    from heldout_v2 import BURNED_URLS, HELDOUT_V2_SOURCES
+
+    overlap = {str(source["url"]) for source in HELDOUT_V2_SOURCES} & BURNED_URLS
+    if overlap:
+        raise RuntimeError(f"held-out v2 reuses an earlier repository: {sorted(overlap)}")
+
+
+def _materialize_sources(sources: tuple[dict[str, object], ...] | list[dict[str, object]]) -> dict[str, Path]:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    roots: dict[str, Path] = {}
+    for source in sources:
+        name = str(source["name"])
+        if source["obtain"] == "download":
+            roots[name] = _download_pinned(source)
+        else:
+            roots[name] = _clone_pinned(source)
+    return roots
+
+
+def heldout_v2_rows() -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """Score the pairs named in eval/HELDOUT_V2.md. Paths are checked before any score."""
+    from heldout_v2 import HELDOUT_V2_PAIRS, HELDOUT_V2_SOURCES
+
+    _assert_heldout_v2_disjoint()
+    roots = _materialize_sources(HELDOUT_V2_SOURCES)
+    located: list[tuple[dict[str, str], Path, Path]] = []
+    for spec in HELDOUT_V2_PAIRS:
+        left = roots[spec["left"]] / spec["left_path"]
+        right = roots[spec["right"]] / spec["right_path"]
+        if not left.exists():
+            raise FileNotFoundError(left)
+        if not right.exists():
+            raise FileNotFoundError(right)
+        located.append((spec, left, right))
+    rows: list[dict[str, object]] = []
+    for spec, left, right in located:
+        print(f"scoring {spec['id']}", file=sys.stderr)
+        row = _pair_row(spec["id"], "heldout-v2", spec["kind"], left, right, spec["note"])
+        row["combined"] = combined_score(row)
+        rows.append(row)
+    return rows, [dict(source) for source in HELDOUT_V2_SOURCES]
+
+
+def render_heldout_v2_markdown(
+    rows: list[dict[str, object]],
+    summary: dict[str, object],
+    baselines: dict[str, object],
+    combined: dict[str, object],
+) -> str:
+    signals = summary["signals"]
+    assert isinstance(signals, dict)
+    lines = [
+        "# Lineage held-out v2",
+        "",
+        "Labels were assigned in eval/HELDOUT_V2.md before these scores were read.",
+        "This set is separate from v1 and from the first held-out set.",
+        "Bands were not changed. v1 did not justify a change:",
+        f"low below {BAND_LOW:.2f}, modest below {BAND_MODEST:.2f}, "
+        f"substantial below {BAND_SUBSTANTIAL:.2f}, high at or above {BAND_HIGH:.2f}.",
+        "It does not decide authorship.",
+        "",
+        COMBINED_DEFINITION,
+        "",
+        JPLAG["reason"],
+        "",
+    ]
+    lines.extend(_spread_table("Old signals", signals, SIGNAL_NAMES))
+    lines.append("")
+    lines.extend(_spread_table("Combined score", {"combined": combined}, {"combined": "Combined"}))
+    lines.append("")
+    lines.extend(_spread_table("Baselines", baselines, BASELINE_NAMES))
+    lines.extend(["", "## Every pair", ""])
+    header = "| Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib | Combined |"
+    lines.append(header)
+    lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for row in rows:
+        sig = row["signals"]
+        base = row["baselines"]
+        assert isinstance(sig, dict) and isinstance(base, dict)
+        lines.append(
+            f"| {row['id']} | {row['kind']} | {_cell(sig, 'token_fingerprint')} | {_cell(sig, 'structural')} | "
+            f"{_cell(sig, 'rare_artifacts')} | {_cell(sig, 'test_cases')} | {_fmt(base.get('token_jaccard'))} | "
+            f"{_fmt(base.get('difflib_ratio'))} | {_fmt(row.get('combined'))} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Measure Lineage on the v1 eval set or the held-out set")
+    parser = argparse.ArgumentParser(description="Measure Lineage on the v1 eval set or a held-out set")
     parser.add_argument("--fetch", action="store_true", help="clone pinned permissive repositories and include them")
     parser.add_argument("--heldout", action="store_true", help="score the held-out set named in eval/HELDOUT.md")
+    parser.add_argument("--heldout-v2", action="store_true", help="score the held-out set named in eval/HELDOUT_V2.md")
     parser.add_argument("--out", type=Path, default=EVAL)
     args = parser.parse_args(argv)
-    if args.fetch and args.heldout:
-        parser.error("use either --fetch or --heldout")
+    chosen = sum(1 for flag in (args.fetch, args.heldout, args.heldout_v2) if flag)
+    if chosen > 1:
+        parser.error("use only one of --fetch, --heldout, or --heldout-v2")
     args.out.mkdir(parents=True, exist_ok=True)
+    if args.heldout_v2:
+        rows, sources = heldout_v2_rows()
+        summary = summarize(rows)
+        baselines = summarize_baselines(rows)
+        combined = summarize_combined(rows)
+        payload = {
+            "eval_set": "lineage-heldout-v2",
+            "tool_version": TOOL_VERSION,
+            "python": sys.version.split()[0],
+            "bands": {
+                "low": BAND_LOW,
+                "modest": BAND_MODEST,
+                "substantial": BAND_SUBSTANTIAL,
+                "high": BAND_HIGH,
+            },
+            "bands_note": "These are the v1 labels. v1 did not justify a change, so they were not refit on this set.",
+            "combined": combined,
+            "jplag": JPLAG,
+            "summary": summary,
+            "baselines": baselines,
+            "pairs": rows,
+            "sources": sources,
+        }
+        text = render_heldout_v2_markdown(rows, summary, baselines, combined)
+        (args.out / "results_heldout_v2.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(text)
+        return 0
     if args.heldout:
         rows, sources = heldout_rows()
         summary = summarize(rows)
