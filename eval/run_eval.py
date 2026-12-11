@@ -7,7 +7,10 @@ before scores are read. Numbers in RESULTS.md come from this script.
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
+import os
+import re
 import shutil
 import statistics
 import subprocess
@@ -23,8 +26,10 @@ CACHE = EVAL / "cache"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from lineage import __version__ as TOOL_VERSION  # noqa: E402
 from lineage.compare import compare_paths  # noqa: E402
-from lineage.models import Settings  # noqa: E402
+from lineage.discover import load_corpus  # noqa: E402
+from lineage.models import BAND_HIGH, BAND_LOW, BAND_MODEST, BAND_SUBSTANTIAL, Settings  # noqa: E402
 from lineage.transforms import (  # noqa: E402
     combine_rename_reformat_reorder,
     keep_function_fraction,
@@ -35,6 +40,43 @@ from lineage.transforms import (  # noqa: E402
 )
 
 SETTINGS = Settings(timing=False, max_files=800)
+
+# Repositories already measured in the v1 set. The held-out set must not reuse them.
+V1_SOURCE_URLS = frozenset(
+    {
+        "https://github.com/hukkin/tomli",
+        "https://github.com/python/cpython",
+        "https://github.com/graingert/tomli",
+        "https://github.com/uiri/toml",
+        "https://github.com/sdispater/tomlkit",
+        "https://github.com/hukkin/tomli-w",
+        "https://github.com/pytest-dev/iniconfig",
+        "https://github.com/benjaminp/six",
+    }
+)
+
+_BASELINE_TOKEN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*|\d+")
+
+SIGNAL_NAMES = {
+    "token_fingerprint": "Token fingerprints",
+    "structural": "Structural",
+    "rare_artifacts": "Rare artifacts",
+    "test_cases": "Test cases",
+}
+BASELINE_NAMES = {
+    "token_jaccard": "Token-set Jaccard",
+    "difflib_ratio": "difflib ratio",
+}
+
+# JPlag is GPL-3.0. That license is not compatible with this MIT project.
+JPLAG = {
+    "status": "not_tried",
+    "license": "GPL-3.0",
+    "reason": (
+        "JPlag was not tried. Its license is GPL-3.0, which is not compatible "
+        "with this MIT project, so it was not installed."
+    ),
+}
 
 # Kinds that should score high on token fingerprints. Chosen from the edit,
 # not from the score.
@@ -61,6 +103,49 @@ ARTIFACT_FULL = {
     "same_lineage",
     "adjacent_release",
 }
+
+
+def token_set_jaccard(left: str, right: str) -> float | None:
+    """Jaccard index of identifier and integer sets. Empty text has no score."""
+    left_tokens = set(_BASELINE_TOKEN.findall(left))
+    right_tokens = set(_BASELINE_TOKEN.findall(right))
+    if not left_tokens or not right_tokens:
+        return None
+    union = left_tokens | right_tokens
+    return len(left_tokens & right_tokens) / len(union)
+
+
+def difflib_ratio(left: str, right: str) -> float | None:
+    """difflib.SequenceMatcher.ratio on the two texts. Blank text has no score."""
+    if not left.strip() or not right.strip():
+        return None
+    return difflib.SequenceMatcher(a=left, b=right).ratio()
+
+
+def _baseline_text(root: Path) -> str:
+    """Non-test source Lineage would read, without the leading license header."""
+    corpus = load_corpus(
+        root,
+        include_vendored=SETTINGS.include_vendored,
+        max_file_bytes=SETTINGS.max_file_bytes,
+        max_files=SETTINGS.max_files,
+    )
+    parts: list[str] = []
+    for item in sorted(corpus.files, key=lambda source_file: source_file.rel_path):
+        if item.is_test:
+            continue
+        lines = item.text.splitlines()
+        parts.append("\n".join(lines[item.license_skip_lines :]))
+    return "\n".join(parts)
+
+
+def baseline_scores(left: Path, right: Path) -> dict[str, float | None]:
+    left_text = _baseline_text(left)
+    right_text = _baseline_text(right)
+    return {
+        "token_jaccard": token_set_jaccard(left_text, right_text),
+        "difflib_ratio": difflib_ratio(left_text, right_text),
+    }
 
 
 def _copy_project(source: Path, dest: Path) -> None:
@@ -93,6 +178,7 @@ def _pair_row(pair_id: str, group: str, kind: str, left: Path, right: Path, note
         "kind": kind,
         "note": note,
         "signals": signals,
+        "baselines": baseline_scores(left, right),
     }
 
 
@@ -676,11 +762,530 @@ def render_markdown(rows: list[dict[str, object]], summary: dict[str, object], s
     return "\n".join(lines)
 
 
+# Pinned in eval/HELDOUT.md before any held-out score was read.
+HELDOUT_SOURCES: tuple[dict[str, object], ...] = (
+    {
+        "name": "resolvelib-1.2.0",
+        "url": "https://github.com/sarugaku/resolvelib",
+        "requested_rev": "1.2.0",
+        "commit": "50f221ba803f6c127b6e20ff2c9a4470524e1239",
+        "license": "ISC",
+        "obtain": "clone",
+    },
+    {
+        "name": "resolvelib-1.2.1",
+        "url": "https://github.com/sarugaku/resolvelib",
+        "requested_rev": "1.2.1",
+        "commit": "982d9f7daefbeca5a7feaac46ad09234ddefe2f5",
+        "license": "ISC",
+        "obtain": "clone",
+    },
+    {
+        "name": "pyproject-hooks-1.3.3",
+        "url": "https://github.com/pypa/pyproject-hooks",
+        "requested_rev": "v1.3.3",
+        "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "pip-26.3.1",
+        "url": "https://github.com/pypa/pip",
+        "requested_rev": "26.3.1",
+        "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+        "license": "MIT",
+        "obtain": "download",
+        "sparse": ["src/pip/_vendor/resolvelib", "src/pip/_vendor/pyproject_hooks"],
+        "note": "Only the listed paths were downloaded. The pip git repository was not cloned.",
+    },
+    {
+        "name": "platformdirs-4.0.0",
+        "url": "https://github.com/platformdirs/platformdirs",
+        "requested_rev": "4.0.0",
+        "commit": "3935ea2cb801ae4a8a75da73bd49e52e0daaa01d",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "appdirs-1.4.4",
+        "url": "https://github.com/ActiveState/appdirs",
+        "requested_rev": "1.4.4",
+        "commit": "7af32e0b1fe57070ae8b5a717cdaebc094449518",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "blessed-1.20.0",
+        "url": "https://github.com/jquast/blessed",
+        "requested_rev": "1.20.0",
+        "commit": "d404d8ccde9ba900bc968c1213b915a691581603",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "blessings-1.7",
+        "url": "https://github.com/erikrose/blessings",
+        "requested_rev": "1.7",
+        "commit": "a6be73029a1329ac927628cdca17e109c4bd902f",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "semver-3.0.2",
+        "url": "https://github.com/python-semver/python-semver",
+        "requested_rev": "3.0.2",
+        "commit": "ec9348aefd8e9f287f451fcf2e837621a40e3ca4",
+        "license": "BSD-3-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "semantic-version-2.10.0",
+        "url": "https://github.com/rbarrois/python-semanticversion",
+        "requested_rev": "2.10.0",
+        "commit": "e49b5b065b845cd7798c0219e0fa8986c75f6a4a",
+        "license": "BSD-2-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "pyiso8601-1.1.0",
+        "url": "https://github.com/micktwomey/pyiso8601",
+        "requested_rev": "1.1.0",
+        "commit": "e3b4ed3deb40bdff78339281590a841d14811ee0",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "isodate-0.6.1",
+        "url": "https://github.com/gweis/isodate",
+        "requested_rev": "0.6.1",
+        "commit": "4f36d7e6f6adee4c1ec719bb9beb035df4a7d76c",
+        "license": "BSD-3-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "webcolors-24.8.0",
+        "url": "https://github.com/ubernostrum/webcolors",
+        "requested_rev": "24.8.0",
+        "commit": "ec0702e3d9e9a2b1d5e2ed53c82668b45f601626",
+        "license": "BSD-3-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "colour-0.1.5",
+        "url": "https://github.com/vaab/colour",
+        "requested_rev": "0.1.5",
+        "commit": "11f138eb7841d2045160b378a2eec0c2321144c0",
+        "license": "BSD-2-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "python-ulid-3.0.0",
+        "url": "https://github.com/mdomke/python-ulid",
+        "requested_rev": "3.0.0",
+        "commit": "1f1a9e19f740b91c78f00e62de6983376f90ab41",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "ulid-py-1.1.0",
+        "url": "https://github.com/ahawker/ulid",
+        "requested_rev": "v1.1.0",
+        "commit": "c07998bd51ec06d557172975385aa188abb91a6d",
+        "license": "Apache-2.0",
+        "obtain": "clone",
+    },
+    {
+        "name": "pyjwt-2.9.0",
+        "url": "https://github.com/jpadilla/pyjwt",
+        "requested_rev": "2.9.0",
+        "commit": "868cf4ab2ca5a0a39da40e5a14dd740b203662b2",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "python-jose-3.3.0",
+        "url": "https://github.com/mpdavis/python-jose",
+        "requested_rev": "3.3.0",
+        "commit": "e5fcca27712c0ebdeb55d3c3cdad1c6e0f708ac3",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+    {
+        "name": "mistune-3.4.0",
+        "url": "https://github.com/lepture/mistune",
+        "requested_rev": "v3.4.0",
+        "commit": "f19057fdf339affb61ca63c7fe28df7a951ec588",
+        "license": "BSD-3-Clause",
+        "obtain": "clone",
+    },
+    {
+        "name": "markdown2-2.5.6",
+        "url": "https://github.com/trentm/python-markdown2",
+        "requested_rev": "2.5.6",
+        "commit": "601effaed103ad0bcb4c4a3e34223a83205284d7",
+        "license": "MIT",
+        "obtain": "clone",
+    },
+)
+
+HELDOUT_PAIRS: tuple[dict[str, str], ...] = (
+    {
+        "id": "resolvelib_1.2.1_vs_pip_26.3.1",
+        "kind": "vendored_copy",
+        "left": "resolvelib-1.2.1",
+        "left_path": "src/resolvelib",
+        "right": "pip-26.3.1",
+        "right_path": "src/pip/_vendor/resolvelib",
+        "note": (
+            "pip 26.3.1 vendor.txt pins resolvelib==1.2.1. "
+            "This pair is that pin against pip's vendored package directory."
+        ),
+    },
+    {
+        "id": "pyproject_hooks_1.3.3_vs_pip_26.3.1",
+        "kind": "vendored_copy",
+        "left": "pyproject-hooks-1.3.3",
+        "left_path": "src/pyproject_hooks",
+        "right": "pip-26.3.1",
+        "right_path": "src/pip/_vendor/pyproject_hooks",
+        "note": (
+            "pip 26.3.1 vendor.txt pins pyproject-hooks==1.3.3. "
+            "This pair is that pin against pip's vendored package directory."
+        ),
+    },
+    {
+        "id": "appdirs_1.4.4_vs_platformdirs_4.0.0",
+        "kind": "same_lineage",
+        "left": "appdirs-1.4.4",
+        "left_path": "appdirs.py",
+        "right": "platformdirs-4.0.0",
+        "right_path": "src/platformdirs",
+        "note": (
+            "platformdirs 4.0.0 README describes the project as a friendly fork of ActiveState appdirs "
+            "and calls appdirs the ancestor."
+        ),
+    },
+    {
+        "id": "blessings_1.7_vs_blessed_1.20.0",
+        "kind": "same_lineage",
+        "left": "blessings-1.7",
+        "left_path": "blessings/__init__.py",
+        "right": "blessed-1.20.0",
+        "right_path": "blessed",
+        "note": "blessed 1.20.0 README says blessed is a fork of erikrose/blessings.",
+    },
+    {
+        "id": "pyjwt_2.9.0_vs_python_jose_3.3.0",
+        "kind": "same_lineage",
+        "left": "pyjwt-2.9.0",
+        "left_path": "jwt",
+        "right": "python-jose-3.3.0",
+        "right_path": "jose",
+        "note": "python-jose 3.3.0 README says the library was originally based heavily on PyJWT.",
+    },
+    {
+        "id": "resolvelib_1.2.0_vs_1.2.1",
+        "kind": "adjacent_release",
+        "left": "resolvelib-1.2.0",
+        "left_path": "src/resolvelib",
+        "right": "resolvelib-1.2.1",
+        "right_path": "src/resolvelib",
+        "note": "resolvelib 1.2.0 and 1.2.1 are consecutive releases in that repository's changelog.",
+    },
+    {
+        "id": "semver_3.0.2_vs_semantic_version_2.10.0",
+        "kind": "independent",
+        "left": "semver-3.0.2",
+        "left_path": "src/semver",
+        "right": "semantic-version-2.10.0",
+        "right_path": "semantic_version",
+        "note": (
+            "Separate libraries that both implement Semantic Versioning 2.0.0. "
+            "Neither README describes the other as a fork."
+        ),
+    },
+    {
+        "id": "pyiso8601_1.1.0_vs_isodate_0.6.1",
+        "kind": "independent",
+        "left": "pyiso8601-1.1.0",
+        "left_path": "iso8601",
+        "right": "isodate-0.6.1",
+        "right_path": "src/isodate",
+        "note": "Separate ISO 8601 parsers. Neither README names the other project.",
+    },
+    {
+        "id": "webcolors_24.8.0_vs_colour_0.1.5",
+        "kind": "independent",
+        "left": "webcolors-24.8.0",
+        "left_path": "src/webcolors",
+        "right": "colour-0.1.5",
+        "right_path": "colour.py",
+        "note": "Separate libraries for HTML and CSS color values. Neither README names the other project.",
+    },
+    {
+        "id": "python_ulid_3.0.0_vs_ulid_py_1.1.0",
+        "kind": "independent",
+        "left": "python-ulid-3.0.0",
+        "left_path": "ulid",
+        "right": "ulid-py-1.1.0",
+        "right_path": "ulid",
+        "note": "Separate implementations of the ULID specification. Neither README names the other project.",
+    },
+    {
+        "id": "mistune_3.4.0_vs_markdown2_2.5.6",
+        "kind": "independent",
+        "left": "mistune-3.4.0",
+        "left_path": "src/mistune",
+        "right": "markdown2-2.5.6",
+        "right_path": "lib/markdown2.py",
+        "note": "Separate Markdown parsers. The mistune README benchmarks markdown2 as another parser.",
+    },
+)
+
+
+def _baseline_values(rows: list[dict[str, object]], name: str, kinds: set[str]) -> list[float]:
+    found: list[float] = []
+    for row in rows:
+        if row["kind"] not in kinds:
+            continue
+        baselines = row.get("baselines")
+        if not isinstance(baselines, dict):
+            continue
+        score = baselines.get(name)
+        if isinstance(score, (int, float)):
+            found.append(float(score))
+    return found
+
+
+def summarize_baselines(rows: list[dict[str, object]]) -> dict[str, object]:
+    summary: dict[str, object] = {}
+    for name in BASELINE_NAMES:
+        full_scores = _baseline_values(rows, name, TOKEN_FULL)
+        neg_scores = _baseline_values(rows, name, INDEPENDENT)
+        summary[name] = {
+            "full_auc": _auc(full_scores, neg_scores),
+            "full": _spread(full_scores),
+            "independent": _spread(neg_scores),
+        }
+    return summary
+
+
+def _spread_table(title: str, blocks: dict[str, object], names: dict[str, str]) -> list[str]:
+    lines = [
+        f"## {title}",
+        "",
+        "| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |",
+        "| --- | ---: | --- | --- |",
+    ]
+    for key, label in names.items():
+        block = blocks[key]
+        assert isinstance(block, dict)
+        full = block["full"]
+        indep = block["independent"]
+        assert isinstance(full, dict) and isinstance(indep, dict)
+        lines.append(
+            "| {label} | {auc} | {fmin} / {fmed} / {fmax} ({fn}) | {imin} / {imed} / {imax} ({inn}) |".format(
+                label=label,
+                auc=_fmt(block["full_auc"]),
+                fmin=_fmt(full["min"]),
+                fmed=_fmt(full["median"]),
+                fmax=_fmt(full["max"]),
+                fn=full["n"],
+                imin=_fmt(indep["min"]),
+                imed=_fmt(indep["median"]),
+                imax=_fmt(indep["max"]),
+                inn=indep["n"],
+            )
+        )
+    return lines
+
+
+def _assert_heldout_disjoint() -> None:
+    overlap = {str(source["url"]) for source in HELDOUT_SOURCES} & V1_SOURCE_URLS
+    if overlap:
+        raise RuntimeError(f"held-out reuses v1 repositories: {sorted(overlap)}")
+
+
+def _git_env() -> dict[str, str]:
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return env
+
+
+def _clone_pinned(source: dict[str, object]) -> Path:
+    name = str(source["name"])
+    commit = str(source["commit"])
+    dest = CACHE / name
+    pin = dest / ".lineage-pin"
+    if pin.is_file() and pin.read_text(encoding="utf-8").strip() == commit and (dest / ".git").is_dir():
+        return dest
+    if dest.exists():
+        shutil.rmtree(dest)
+    print(f"clone {name}", file=sys.stderr)
+    try:
+        subprocess.run(
+            [
+                "git",
+                "clone",
+                "--quiet",
+                "--depth",
+                "1",
+                "--branch",
+                str(source["requested_rev"]),
+                str(source["url"]),
+                str(dest),
+            ],
+            check=True,
+            timeout=180,
+            capture_output=True,
+            text=True,
+            env=_git_env(),
+        )
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or "").strip()
+        raise RuntimeError(f"clone of {name} failed: {detail}") from exc
+    sha = subprocess.run(
+        ["git", "-C", str(dest), "rev-parse", "HEAD"],
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout.strip()
+    if sha != commit:
+        raise RuntimeError(f"{name} HEAD {sha} != pinned {commit}")
+    pin.write_text(commit + "\n", encoding="utf-8")
+    return dest
+
+
+def _download_pinned(source: dict[str, object]) -> Path:
+    name = str(source["name"])
+    commit = str(source["commit"])
+    dest = CACHE / name
+    pin = dest / ".lineage-pin"
+    if pin.is_file() and pin.read_text(encoding="utf-8").strip() == commit and any(dest.rglob("*.py")):
+        return dest
+    if dest.exists():
+        shutil.rmtree(dest)
+    print(f"download {name}", file=sys.stderr)
+    url = str(source["url"])
+    slug = url.removeprefix("https://github.com/").strip("/")
+    sparse = source.get("sparse")
+    if not isinstance(sparse, list) or not sparse:
+        raise RuntimeError(f"{name} has no download paths")
+    for folder in sparse:
+        _download_github_dir(dest, slug, commit, str(folder))
+    if not any(dest.rglob("*.py")):
+        raise RuntimeError(f"download of {name} produced no Python files")
+    pin.write_text(commit + "\n", encoding="utf-8")
+    return dest
+
+
+def _materialize_heldout() -> dict[str, Path]:
+    _assert_heldout_disjoint()
+    CACHE.mkdir(parents=True, exist_ok=True)
+    roots: dict[str, Path] = {}
+    for source in HELDOUT_SOURCES:
+        name = str(source["name"])
+        if source["obtain"] == "download":
+            roots[name] = _download_pinned(source)
+        else:
+            roots[name] = _clone_pinned(source)
+    return roots
+
+
+def heldout_rows() -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """Score the pairs named in eval/HELDOUT.md. Paths are checked before any score."""
+    roots = _materialize_heldout()
+    located: list[tuple[dict[str, str], Path, Path]] = []
+    for spec in HELDOUT_PAIRS:
+        left = roots[spec["left"]] / spec["left_path"]
+        right = roots[spec["right"]] / spec["right_path"]
+        if not left.exists():
+            raise FileNotFoundError(left)
+        if not right.exists():
+            raise FileNotFoundError(right)
+        located.append((spec, left, right))
+    rows: list[dict[str, object]] = []
+    for spec, left, right in located:
+        print(f"scoring {spec['id']}", file=sys.stderr)
+        row = _pair_row(spec["id"], "heldout", spec["kind"], left, right, spec["note"])
+        rows.append(row)
+    sources = [dict(source) for source in HELDOUT_SOURCES]
+    return rows, sources
+
+
+def render_heldout_markdown(
+    rows: list[dict[str, object]],
+    summary: dict[str, object],
+    baselines: dict[str, object],
+) -> str:
+    signals = summary["signals"]
+    assert isinstance(signals, dict)
+    lines = [
+        "# Lineage held-out evaluation",
+        "",
+        "Labels were assigned in eval/HELDOUT.md before these scores were read.",
+        "This set is separate from v1. Bands were not changed:",
+        f"low below {BAND_LOW:.2f}, modest below {BAND_MODEST:.2f}, "
+        f"substantial below {BAND_SUBSTANTIAL:.2f}, high at or above {BAND_HIGH:.2f}.",
+        "AUC is the pairwise probability that a labeled-positive score exceeds a labeled-independent score",
+        "(ties count as 0.5). It describes this set only. It does not decide authorship.",
+        "",
+        JPLAG["reason"],
+        "",
+    ]
+    lines.extend(_spread_table("Lineage signals", signals, SIGNAL_NAMES))
+    lines.append("")
+    lines.extend(_spread_table("Baselines", baselines, BASELINE_NAMES))
+    lines.extend(["", "## Every pair", ""])
+    lines.append("| Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib |")
+    lines.append("| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+    for row in rows:
+        sig = row["signals"]
+        base = row["baselines"]
+        assert isinstance(sig, dict) and isinstance(base, dict)
+        lines.append(
+            f"| {row['id']} | {row['kind']} | {_cell(sig, 'token_fingerprint')} | {_cell(sig, 'structural')} | "
+            f"{_cell(sig, 'rare_artifacts')} | {_cell(sig, 'test_cases')} | {_fmt(base.get('token_jaccard'))} | "
+            f"{_fmt(base.get('difflib_ratio'))} |"
+        )
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Measure Lineage on the v1 eval set")
+    parser = argparse.ArgumentParser(description="Measure Lineage on the v1 eval set or the held-out set")
     parser.add_argument("--fetch", action="store_true", help="clone pinned permissive repositories and include them")
+    parser.add_argument("--heldout", action="store_true", help="score the held-out set named in eval/HELDOUT.md")
     parser.add_argument("--out", type=Path, default=EVAL)
     args = parser.parse_args(argv)
+    if args.fetch and args.heldout:
+        parser.error("use either --fetch or --heldout")
+    args.out.mkdir(parents=True, exist_ok=True)
+    if args.heldout:
+        rows, sources = heldout_rows()
+        summary = summarize(rows)
+        baselines = summarize_baselines(rows)
+        payload = {
+            "eval_set": "lineage-heldout",
+            "tool_version": TOOL_VERSION,
+            "python": sys.version.split()[0],
+            "bands": {
+                "low": BAND_LOW,
+                "modest": BAND_MODEST,
+                "substantial": BAND_SUBSTANTIAL,
+                "high": BAND_HIGH,
+            },
+            "bands_note": "These are the v1 labels. They were not changed from this set.",
+            "jplag": JPLAG,
+            "summary": summary,
+            "baselines": baselines,
+            "pairs": rows,
+            "sources": sources,
+        }
+        text = render_heldout_markdown(rows, summary, baselines)
+        (args.out / "results_heldout.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        print(text)
+        return 0
     rows = synthetic_rows()
     sources: list[dict[str, object]] = []
     if args.fetch:
@@ -688,7 +1293,6 @@ def main(argv: list[str] | None = None) -> int:
         rows.extend(real)
     summary = summarize(rows)
     payload = {"eval_set": "lineage-v1", "summary": summary, "pairs": rows, "sources": sources}
-    args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "results.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     (args.out / "RESULTS.md").write_text(render_markdown(rows, summary, sources), encoding="utf-8")
     print(render_markdown(rows, summary, sources))
