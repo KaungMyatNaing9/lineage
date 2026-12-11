@@ -1,0 +1,1923 @@
+{
+  "eval_set": "lineage-heldout-v2",
+  "tool_version": "0.1.0",
+  "python": "3.12.3",
+  "bands": {
+    "low": 0.1,
+    "modest": 0.3,
+    "substantial": 0.6,
+    "high": 0.6
+  },
+  "bands_note": "These are the v1 labels. v1 did not justify a change, so they were not refit on this set.",
+  "combined": {
+    "definition": "Equal-weight mean of token fingerprints, structural similarity, rare artifacts, test cases, and token-set Jaccard. A missing score is left out and the mean uses only the values that exist. difflib stays a baseline and is not mixed in. The weights were fixed from the v1 set, where a reorganized fork can keep names, structure, and artifacts while token fingerprints fall. Bands were not changed.",
+    "full_auc": 1.0,
+    "full": {
+      "n": 16,
+      "min": 0.10525459373254523,
+      "median": 1.0,
+      "max": 1.0
+    },
+    "independent": {
+      "n": 15,
+      "min": 0.02373955456979595,
+      "median": 0.05765885995532067,
+      "max": 0.09674179361665755
+    }
+  },
+  "jplag": {
+    "status": "not_tried",
+    "license": "GPL-3.0",
+    "reason": "JPlag was not tried. Its license is GPL-3.0, which is not compatible with this MIT project, so it was not installed."
+  },
+  "summary": {
+    "n_pairs": 31,
+    "signals": {
+      "token_fingerprint": {
+        "full_auc": 0.9958333333333333,
+        "full_plus_partial_auc": 0.9958333333333333,
+        "full": {
+          "n": 16,
+          "min": 0.0024497736398978905,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 15,
+          "min": 0.0,
+          "median": 0.00025446351654191603,
+          "max": 0.004203124379944119
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "queues_jezdez_vs_mcroydon",
+          "newspaper4k_0.9.6_vs_newspaper_0.0.9"
+        ]
+      },
+      "structural": {
+        "full_auc": 0.9958333333333333,
+        "full_plus_partial_auc": 0.9958333333333333,
+        "full": {
+          "n": 16,
+          "min": 0.05042561850662833,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 15,
+          "min": 0.0,
+          "median": 0.019246747907805815,
+          "max": 0.061836566934423895
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "newspaper4k_0.9.6_vs_newspaper_0.0.9"
+        ]
+      },
+      "rare_artifacts": {
+        "full_auc": 1.0,
+        "full_plus_partial_auc": 1.0,
+        "full": {
+          "n": 16,
+          "min": 0.10769569843860673,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 15,
+          "min": 0.0030977451989597404,
+          "median": 0.025815485641107232,
+          "max": 0.05688066773293097
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "newspaper4k_0.9.6_vs_newspaper_0.0.9"
+        ]
+      },
+      "test_cases": {
+        "full_auc": null,
+        "full_plus_partial_auc": null,
+        "full": {
+          "n": 1,
+          "min": 1.0,
+          "median": 1.0,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": []
+      }
+    }
+  },
+  "baselines": {
+    "token_jaccard": {
+      "full_auc": 0.9958333333333333,
+      "full": {
+        "n": 16,
+        "min": 0.26044728434504794,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "independent": {
+        "n": 15,
+        "min": 0.07850133809099019,
+        "median": 0.19796557120500782,
+        "max": 0.27180198935924127
+      }
+    },
+    "difflib_ratio": {
+      "full_auc": 1.0,
+      "full": {
+        "n": 16,
+        "min": 0.03753169421279836,
+        "median": 1.0,
+        "max": 1.0
+      },
+      "independent": {
+        "n": 15,
+        "min": 0.0022911736736183296,
+        "median": 0.008694274613416248,
+        "max": 0.013697857948139797
+      }
+    }
+  },
+  "pairs": [
+    {
+      "id": "jaraco_context_5.3.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999984,
+          "coverage": 0.9999999999999984
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0,
+          "coverage": 1.0
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000007,
+          "coverage": 1.0000000000000007
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "jaraco_functools_4.0.1_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.6814713046538237,
+          "band": "high",
+          "containment": 0.9999999999999956,
+          "coverage": 0.5168422250187752
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000004,
+          "coverage": 1.0000000000000004
+        },
+        "rare_artifacts": {
+          "score": 0.887097187944985,
+          "band": "high",
+          "containment": 1.0,
+          "coverage": 0.7971021173959731
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.9382504288164666,
+        "difflib_ratio": 0.8956404736275565
+      },
+      "combined": 0.8767047303538188
+    },
+    {
+      "id": "jaraco_text_3.12.1_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999972,
+          "coverage": 0.9999999999999972
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0,
+          "coverage": 1.0
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999994,
+          "coverage": 0.9999999999999994
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "jaraco_collections_5.1.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999944,
+          "coverage": 0.9999999999999944
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000002,
+          "coverage": 1.0000000000000002
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999996,
+          "coverage": 0.9999999999999996
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "zipp_3.19.2_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999947,
+          "coverage": 0.9999999999999947
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000007,
+          "coverage": 1.0000000000000007
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000002,
+          "coverage": 1.0000000000000002
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "inflect_7.3.1_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999679,
+          "coverage": 0.9999999999999679
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.999999999999995,
+          "coverage": 0.999999999999995
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999948,
+          "coverage": 0.9999999999999948
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "backports_tarfile_1.2.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999377,
+          "coverage": 0.9999999999999377
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.000000000000003,
+          "coverage": 1.000000000000003
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999741,
+          "coverage": 0.9999999999999741
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "packaging_24.1_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.999999999999943,
+          "coverage": 0.999999999999943
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999943,
+          "coverage": 0.9999999999999943
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999706,
+          "coverage": 0.9999999999999706
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "wheel_0.43.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999799,
+          "coverage": 0.9999999999999799
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999944,
+          "coverage": 0.9999999999999944
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999972,
+          "coverage": 0.9999999999999972
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "importlib_metadata_8.0.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000138,
+          "coverage": 1.0000000000000138
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000018,
+          "coverage": 1.0000000000000018
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.000000000000002,
+          "coverage": 1.000000000000002
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "importlib_resources_6.4.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000013,
+          "coverage": 1.0000000000000013
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000013,
+          "coverage": 1.0000000000000013
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999994,
+          "coverage": 0.9999999999999994
+        },
+        "test_cases": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000004,
+          "coverage": 1.0000000000000004
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "typeguard_4.3.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999567,
+          "coverage": 0.9999999999999567
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0,
+          "coverage": 1.0
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999889,
+          "coverage": 0.9999999999999889
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      },
+      "combined": 1.0
+    },
+    {
+      "id": "more_itertools_10.3.0_vs_setuptools",
+      "group": "heldout-v2",
+      "kind": "vendored_copy",
+      "note": "setuptools 75.3.0 vendors this release. The pin is the matching .dist-info directory name under setuptools/_vendor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.8102220109108278,
+          "band": "high",
+          "containment": 0.9999999999999405,
+          "coverage": 0.6809858800052608
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000022,
+          "coverage": 1.0000000000000022
+        },
+        "rare_artifacts": {
+          "score": 0.984184403794153,
+          "band": "high",
+          "containment": 0.9999999999999816,
+          "coverage": 0.9688612849321696
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.9796578825705039,
+        "difflib_ratio": 0.9312654786755775
+      },
+      "combined": 0.9435160743188712
+    },
+    {
+      "id": "queues_jezdez_vs_mcroydon",
+      "group": "heldout-v2",
+      "kind": "same_lineage",
+      "note": "The jezdez/queues description calls the project a friendly fork of Matt Croydon's queues library.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.35259054665986245,
+          "band": "substantial",
+          "containment": 0.3728602065648117,
+          "coverage": 0.33441108212140197
+        },
+        "structural": {
+          "score": 0.728104884961508,
+          "band": "high",
+          "containment": 0.843207045588719,
+          "coverage": 0.6406524793301143
+        },
+        "rare_artifacts": {
+          "score": 0.8874288703485735,
+          "band": "high",
+          "containment": 0.9999999999999999,
+          "coverage": 0.7976378738378813
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.9112709832134293,
+        "difflib_ratio": 0.9242903106403576
+      },
+      "combined": 0.7198488212958434
+    },
+    {
+      "id": "pylsp_jsonrpc_1.1.2_vs_palantir_0.4.0",
+      "group": "heldout-v2",
+      "kind": "same_lineage",
+      "note": "The python-lsp-jsonrpc description calls the project a fork of python-jsonrpc-server.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.6237588434547098,
+          "band": "high",
+          "containment": 0.5762158362911345,
+          "coverage": 0.6798528386986968
+        },
+        "structural": {
+          "score": 0.7349819447100773,
+          "band": "high",
+          "containment": 0.6949443778507991,
+          "coverage": 0.7799148851800985
+        },
+        "rare_artifacts": {
+          "score": 0.9467456030374475,
+          "band": "high",
+          "containment": 0.9159660939699213,
+          "coverage": 0.9796656284539483
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.9367088607594937,
+        "difflib_ratio": 0.9529751044670708
+      },
+      "combined": 0.810548812990432
+    },
+    {
+      "id": "newspaper4k_0.9.6_vs_newspaper_0.0.9",
+      "group": "heldout-v2",
+      "kind": "same_lineage",
+      "note": "The newspaper4k README says the project grew from a fork of newspaper3k by codelucas.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0024497736398978905,
+          "band": "low",
+          "containment": 0.0036915856321429593,
+          "coverage": 0.0018331279697268367
+        },
+        "structural": {
+          "score": 0.05042561850662833,
+          "band": "low",
+          "containment": 0.03257581279291002,
+          "coverage": 0.11154792331722765
+        },
+        "rare_artifacts": {
+          "score": 0.10769569843860673,
+          "band": "modest",
+          "containment": 0.15479905682078615,
+          "coverage": 0.08257054540528073
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.26044728434504794,
+        "difflib_ratio": 0.03753169421279836
+      },
+      "combined": 0.10525459373254523
+    },
+    {
+      "id": "requests_2.32.3_vs_httpx_0.27.2",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate HTTP client libraries. Neither README describes the other as a fork.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.004203124379944119,
+          "band": "low",
+          "containment": 0.0033422119950471843,
+          "coverage": 0.005661441553393821
+        },
+        "structural": {
+          "score": 0.061836566934423895,
+          "band": "low",
+          "containment": 0.05696393653172506,
+          "coverage": 0.06762077083395547
+        },
+        "rare_artifacts": {
+          "score": 0.049125493793020905,
+          "band": "low",
+          "containment": 0.04896984117018181,
+          "coverage": 0.04928213906737051
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.27180198935924127,
+        "difflib_ratio": 0.011196722263230794
+      },
+      "combined": 0.09674179361665755
+    },
+    {
+      "id": "jsonschema_4.23.0_vs_fastjsonschema_2.20.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate implementations of JSON Schema.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.013323972454112215,
+          "band": "low",
+          "containment": 0.020642454396361316,
+          "coverage": 0.009836562353693137
+        },
+        "rare_artifacts": {
+          "score": 0.0377951643416228,
+          "band": "low",
+          "containment": 0.052767887832536574,
+          "coverage": 0.029441290145260778
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.2373107747105966,
+        "difflib_ratio": 0.003302199563512451
+      },
+      "combined": 0.0721074778765829
+    },
+    {
+      "id": "schema_0.7.5_vs_voluptuous_0.15.2",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate data-validation libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0016137087686189495,
+          "band": "low",
+          "containment": 0.001231328132310229,
+          "coverage": 0.0023405511100685074
+        },
+        "structural": {
+          "score": 0.007882874748921782,
+          "band": "low",
+          "containment": 0.006471988768288834,
+          "coverage": 0.010080387413052127
+        },
+        "rare_artifacts": {
+          "score": 0.013640221658301291,
+          "band": "low",
+          "containment": 0.009274635221783541,
+          "coverage": 0.02577038562026968
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.20280701754385966,
+        "difflib_ratio": 0.01346823360193524
+      },
+      "combined": 0.05648595567992542
+    },
+    {
+      "id": "xmltodict_0.14.2_vs_untangle_1.2.1",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate libraries that turn XML into Python values.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "rare_artifacts": {
+          "score": 0.05688066773293097,
+          "band": "low",
+          "containment": 0.09937417942468663,
+          "coverage": 0.03984324856918146
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.2007366482504604,
+        "difflib_ratio": 0.006698643731392656
+      },
+      "combined": 0.06440432899584785
+    },
+    {
+      "id": "cssselect_1.2.0_vs_cssselect2_0.7.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate CSS selector implementations.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.00038509704412003585,
+          "band": "low",
+          "containment": 0.0004256414696762281,
+          "coverage": 0.0003516049573861584
+        },
+        "structural": {
+          "score": 0.018430790270789536,
+          "band": "low",
+          "containment": 0.01781000281612742,
+          "coverage": 0.019096417126874217
+        },
+        "rare_artifacts": {
+          "score": 0.02171918669126264,
+          "band": "low",
+          "containment": 0.024939349223956662,
+          "coverage": 0.019235503315350684
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.2542372881355932,
+        "difflib_ratio": 0.009958079962885027
+      },
+      "combined": 0.07369309053544136
+    },
+    {
+      "id": "markdown_it_py_3.0.0_vs_mistletoe_1.4.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate Markdown parsers.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0010264817878702407,
+          "band": "low",
+          "containment": 0.001277195681118873,
+          "coverage": 0.0008580469212373125
+        },
+        "structural": {
+          "score": 0.03104424562979108,
+          "band": "low",
+          "containment": 0.04316633628193777,
+          "coverage": 0.02423773691503799
+        },
+        "rare_artifacts": {
+          "score": 0.02699514789064543,
+          "band": "low",
+          "containment": 0.03549893181473053,
+          "coverage": 0.02177817660134226
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.22577854671280276,
+        "difflib_ratio": 0.004349512035728909
+      },
+      "combined": 0.07121110550527737
+    },
+    {
+      "id": "schedule_1.2.2_vs_apscheduler_3.10.4",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate job-scheduling libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.00025446351654191603,
+          "band": "low",
+          "containment": 0.00014924125279576134,
+          "coverage": 0.0008627288999466429
+        },
+        "structural": {
+          "score": 0.019246747907805815,
+          "band": "low",
+          "containment": 0.011392376382676657,
+          "coverage": 0.061974532296207994
+        },
+        "rare_artifacts": {
+          "score": 0.00874892632272991,
+          "band": "low",
+          "containment": 0.005544036044716079,
+          "coverage": 0.0207359300032686
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.1746592629984856,
+        "difflib_ratio": 0.011679702048417132
+      },
+      "combined": 0.05072735018639081
+    },
+    {
+      "id": "dotenv_1.0.1_vs_envparse",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate helpers for reading configuration from the environment.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "rare_artifacts": {
+          "score": 0.027652886364372232,
+          "band": "low",
+          "containment": 0.06088186241516802,
+          "coverage": 0.017889110866086515
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.19373219373219372,
+        "difflib_ratio": 0.013697857948139797
+      },
+      "combined": 0.05534627002414149
+    },
+    {
+      "id": "click_8.1.7_vs_docopt_0.6.2",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate command-line interface libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.013359134989233868,
+          "band": "low",
+          "containment": 0.05491929024882485,
+          "coverage": 0.0076044613241788225
+        },
+        "rare_artifacts": {
+          "score": 0.0030977451989597404,
+          "band": "low",
+          "containment": 0.03541677082251723,
+          "coverage": 0.0016197068246691882
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.07850133809099019,
+        "difflib_ratio": 0.002767776961941702
+      },
+      "combined": 0.02373955456979595
+    },
+    {
+      "id": "simplejson_3.19.3_vs_ujson_5.10.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate JSON encoder/decoder libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.002303819446145538,
+          "band": "low",
+          "containment": 0.00773977016908666,
+          "coverage": 0.0013533250415943456
+        },
+        "structural": {
+          "score": 0.014275842075070643,
+          "band": "low",
+          "containment": 0.059106347478841664,
+          "coverage": 0.008118322412505423
+        },
+        "rare_artifacts": {
+          "score": 0.053502766396492527,
+          "band": "low",
+          "containment": 0.10770609208698156,
+          "coverage": 0.035591344614239885
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.14034253092293053,
+        "difflib_ratio": 0.0022911736736183296
+      },
+      "combined": 0.05260623971015981
+    },
+    {
+      "id": "peewee_3.17.6_vs_pony_0.7.17",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate object-relational mappers.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0010310321994116446,
+          "band": "low",
+          "containment": 0.0006640619479749712,
+          "coverage": 0.0023045721531229604
+        },
+        "structural": {
+          "score": 0.05005938893043025,
+          "band": "low",
+          "containment": 0.03152444124986785,
+          "coverage": 0.12149005324354555
+        },
+        "rare_artifacts": {
+          "score": 0.025815485641107232,
+          "band": "low",
+          "containment": 0.01847806926273347,
+          "coverage": 0.042817987121487815
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.15372953305033354,
+        "difflib_ratio": 0.008694274613416248
+      },
+      "combined": 0.05765885995532067
+    },
+    {
+      "id": "loguru_0.7.2_vs_structlog_24.4.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate logging libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0006017273256258658,
+          "band": "low",
+          "containment": 0.0007432724823019217,
+          "coverage": 0.0005054684075957551
+        },
+        "structural": {
+          "score": 0.020952464030275897,
+          "band": "low",
+          "containment": 0.03328169625139673,
+          "coverage": 0.015288738180239635
+        },
+        "rare_artifacts": {
+          "score": 0.02903141405745984,
+          "band": "low",
+          "containment": 0.024158869204300965,
+          "coverage": 0.03636598256155252
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.2250778816199377,
+        "difflib_ratio": 0.009492574065356502
+      },
+      "combined": 0.06891587175832482
+    },
+    {
+      "id": "tqdm_4.66.5_vs_alive_progress_3.1.5",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate progress-bar libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0001447361733797555,
+          "band": "low",
+          "containment": 0.00014905199015089694,
+          "coverage": 0.00014066325340391785
+        },
+        "structural": {
+          "score": 0.02727595379950286,
+          "band": "low",
+          "containment": 0.03034110252206753,
+          "coverage": 0.024773282837321393
+        },
+        "rare_artifacts": {
+          "score": 0.017045549949433685,
+          "band": "low",
+          "containment": 0.019151589322563726,
+          "coverage": 0.01535681035180237
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.19796557120500782,
+        "difflib_ratio": 0.007151211126298139
+      },
+      "combined": 0.06060795278183103
+    },
+    {
+      "id": "dateutil_2.9.0_vs_arrow_1.3.0",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate date and time libraries.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.029941194870544318,
+          "band": "low",
+          "containment": 0.055165524331089594,
+          "coverage": 0.02054639530025843
+        },
+        "rare_artifacts": {
+          "score": 0.01608501906320658,
+          "band": "low",
+          "containment": 0.015831094412926065,
+          "coverage": 0.016347222204253085
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.1656592368719305,
+        "difflib_ratio": 0.006227268962297539
+      },
+      "combined": 0.052921362701420345
+    },
+    {
+      "id": "jellyfish_1.1.0_vs_rapidfuzz_3.9.7",
+      "group": "heldout-v2",
+      "kind": "independent",
+      "note": "Separate string-similarity libraries. The compared paths are the Python packages.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.04367797434052593,
+          "band": "low",
+          "containment": 0.031041148160428064,
+          "coverage": 0.07366826522056498
+        },
+        "rare_artifacts": {
+          "score": 0.012266244672201863,
+          "band": "low",
+          "containment": 0.0065471593444609705,
+          "coverage": 0.09698294694132237
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.08750563824988723,
+        "difflib_ratio": 0.009658841726826527
+      },
+      "combined": 0.03586246431565376
+    }
+  ],
+  "sources": [
+    {
+      "name": "setuptools-75.3.0",
+      "url": "https://github.com/pypa/setuptools",
+      "requested_rev": "v75.3.0",
+      "commit": "d8da7dfaa0cef4a69ee21d9406391651c4dc5ce4",
+      "license": "MIT",
+      "obtain": "download",
+      "sparse": [
+        "setuptools/_vendor/jaraco",
+        "setuptools/_vendor/zipp",
+        "setuptools/_vendor/inflect",
+        "setuptools/_vendor/backports",
+        "setuptools/_vendor/packaging",
+        "setuptools/_vendor/wheel",
+        "setuptools/_vendor/importlib_metadata",
+        "setuptools/_vendor/importlib_resources",
+        "setuptools/_vendor/typeguard",
+        "setuptools/_vendor/more_itertools"
+      ],
+      "note": "Only the listed vendored paths were downloaded. The setuptools git history was not cloned."
+    },
+    {
+      "name": "jaraco-context-5.3.0",
+      "url": "https://github.com/jaraco/jaraco.context",
+      "requested_rev": "v5.3.0",
+      "commit": "e0e9224b3dbe6520c986bf41820f882160dd55ab",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "jaraco-functools-4.0.1",
+      "url": "https://github.com/jaraco/jaraco.functools",
+      "requested_rev": "v4.0.1",
+      "commit": "a6260038fe2d1fdd66468bee670798af0c8e453b",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "jaraco-text-3.12.1",
+      "url": "https://github.com/jaraco/jaraco.text",
+      "requested_rev": "v3.12.1",
+      "commit": "6c38804da50242fe860467aae5d3a25ee0d14df0",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "jaraco-collections-5.1.0",
+      "url": "https://github.com/jaraco/jaraco.collections",
+      "requested_rev": "v5.1.0",
+      "commit": "0c3346c4d5117860a9ef4e449ee1da4a3030950c",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "zipp-3.19.2",
+      "url": "https://github.com/jaraco/zipp",
+      "requested_rev": "v3.19.2",
+      "commit": "c6a33399cec6df75ec416d051217cf5b2a5d4863",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "inflect-7.3.1",
+      "url": "https://github.com/jaraco/inflect",
+      "requested_rev": "v7.3.1",
+      "commit": "0a52f1546df58c8553cd3a3d4aba27196f498f53",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "backports-tarfile-1.2.0",
+      "url": "https://github.com/jaraco/backports.tarfile",
+      "requested_rev": "v1.2.0",
+      "commit": "8d5d0671850cc1beed5cef9a74aecac7b552f062",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "packaging-24.1",
+      "url": "https://github.com/pypa/packaging",
+      "requested_rev": "24.1",
+      "commit": "85442b8032cb7bae72866dfd7782234a98dd2fb7",
+      "license": "Apache-2.0 OR BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "wheel-0.43.0",
+      "url": "https://github.com/pypa/wheel",
+      "requested_rev": "0.43.0",
+      "commit": "fa33dfd01fd665c1fd90097563b34bce4b5527ef",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "importlib-metadata-8.0.0",
+      "url": "https://github.com/python/importlib_metadata",
+      "requested_rev": "v8.0.0",
+      "commit": "f3901686abc47853523f3b211873fc2b9e0c5ab5",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "importlib-resources-6.4.0",
+      "url": "https://github.com/python/importlib_resources",
+      "requested_rev": "v6.4.0",
+      "commit": "1f4d3f10a3ed5d65b3092a39369c08e71e30a97c",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "typeguard-4.3.0",
+      "url": "https://github.com/agronholm/typeguard",
+      "requested_rev": "4.3.0",
+      "commit": "016f8139f5a0a63147d68df9558cc5584cd2c49a",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "more-itertools-10.3.0",
+      "url": "https://github.com/more-itertools/more-itertools",
+      "requested_rev": "v10.3.0",
+      "commit": "7e46c39ea5d73b80f36ef2faf266e10108029b02",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "queues-jezdez",
+      "url": "https://github.com/jezdez/queues",
+      "requested_rev": "d36ee320ae23a8d35de4a25f3d768c95f46ddfda",
+      "commit": "d36ee320ae23a8d35de4a25f3d768c95f46ddfda",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "queues-mcroydon",
+      "url": "https://github.com/mcroydon/queues",
+      "requested_rev": "5de3745dd00cea18fbb43e2444dede0f0b00905a",
+      "commit": "5de3745dd00cea18fbb43e2444dede0f0b00905a",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "pylsp-jsonrpc-1.1.2",
+      "url": "https://github.com/python-lsp/python-lsp-jsonrpc",
+      "requested_rev": "v1.1.2",
+      "commit": "786d8dd8f830dbd83a17962c0167183a6609e72f",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "palantir-jsonrpc-0.4.0",
+      "url": "https://github.com/palantir/python-jsonrpc-server",
+      "requested_rev": "0.4.0",
+      "commit": "73ab099c0a3d7d68cfb3e785a4271a7e44447833",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "newspaper4k-0.9.6",
+      "url": "https://github.com/AndyTheFactory/newspaper4k",
+      "requested_rev": "0.9.6",
+      "commit": "b53a81fc01ff54601faaeae68d6b4a6d2f18efcb",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "newspaper-0.0.9",
+      "url": "https://github.com/codelucas/newspaper",
+      "requested_rev": "0.0.9",
+      "commit": "70f6866b11bfff718a36fd3d07f43e3fb8badae3",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "requests-2.32.3",
+      "url": "https://github.com/psf/requests",
+      "requested_rev": "v2.32.3",
+      "commit": "0e322af87745eff34caffe4df68456ebc20d9068",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "httpx-0.27.2",
+      "url": "https://github.com/encode/httpx",
+      "requested_rev": "0.27.2",
+      "commit": "609df7ecc0f7cb10a1c998aa9c269bba77337c5f",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "jsonschema-4.23.0",
+      "url": "https://github.com/python-jsonschema/jsonschema",
+      "requested_rev": "v4.23.0",
+      "commit": "cfe8a4071672b9652c8f083faed1c4ffa7d67705",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "fastjsonschema-2.20.0",
+      "url": "https://github.com/horejsek/python-fastjsonschema",
+      "requested_rev": "v2.20.0",
+      "commit": "d2fbc8ffb6579ca4e3d6f206965570b7c3906784",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "schema-0.7.5",
+      "url": "https://github.com/keleshev/schema",
+      "requested_rev": "v0.7.5",
+      "commit": "09c00eda9599e53f7e6b84d7c91ecd3b42f71772",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "voluptuous-0.15.2",
+      "url": "https://github.com/alecthomas/voluptuous",
+      "requested_rev": "0.15.2",
+      "commit": "dcaaf3dd68be156253518a045feb1c4172dbd2d5",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "xmltodict-0.14.2",
+      "url": "https://github.com/martinblech/xmltodict",
+      "requested_rev": "v0.14.2",
+      "commit": "0952f382c2340bc8b86a5503ba765a35a49cf7c4",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "untangle-1.2.1",
+      "url": "https://github.com/stchris/untangle",
+      "requested_rev": "1.2.1",
+      "commit": "35cae38fd0d3dbc099d400ab5893a06960ff40c9",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "cssselect-1.2.0",
+      "url": "https://github.com/scrapy/cssselect",
+      "requested_rev": "v1.2.0",
+      "commit": "ddd9784977fca6e7da4439d837e4f510f1f10638",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "cssselect2-0.7.0",
+      "url": "https://github.com/Kozea/cssselect2",
+      "requested_rev": "0.7.0",
+      "commit": "6c6ec8ad4d5efc75ce1553d861b52efe16d62dda",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "markdown-it-py-3.0.0",
+      "url": "https://github.com/executablebooks/markdown-it-py",
+      "requested_rev": "v3.0.0",
+      "commit": "bee6d1953be75717a3f2f6a917da6f464bed421d",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "mistletoe-1.4.0",
+      "url": "https://github.com/miyuchina/mistletoe",
+      "requested_rev": "v1.4.0",
+      "commit": "7a80e7f457f69adfd090432bf20cf43137a8414d",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "schedule-1.2.2",
+      "url": "https://github.com/dbader/schedule",
+      "requested_rev": "1.2.2",
+      "commit": "82a43db1b938d8fdf60103bd41f329e06c8d3651",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "apscheduler-3.10.4",
+      "url": "https://github.com/agronholm/apscheduler",
+      "requested_rev": "3.10.4",
+      "commit": "2cd37918351c266ff4149abccc40635b79a80477",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "dotenv-1.0.1",
+      "url": "https://github.com/theskumar/python-dotenv",
+      "requested_rev": "v1.0.1",
+      "commit": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "envparse",
+      "url": "https://github.com/rconradharris/envparse",
+      "requested_rev": "e67e70307af19d925e194b2a163e0608dae7eb55",
+      "commit": "e67e70307af19d925e194b2a163e0608dae7eb55",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "click-8.1.7",
+      "url": "https://github.com/pallets/click",
+      "requested_rev": "8.1.7",
+      "commit": "874ca2bc1c30d93a4ac6e36a15ed685eafe89097",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "docopt-0.6.2",
+      "url": "https://github.com/docopt/docopt",
+      "requested_rev": "0.6.2",
+      "commit": "944641a7357376a43151bd4a3ca44f9c07c4d1ae",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "simplejson-3.19.3",
+      "url": "https://github.com/simplejson/simplejson",
+      "requested_rev": "v3.19.3",
+      "commit": "6932004966ab70ef47250a2b3152acd8c904e6b5",
+      "license": "MIT OR AFL-2.1",
+      "obtain": "clone"
+    },
+    {
+      "name": "ujson-5.10.0",
+      "url": "https://github.com/ultrajson/ultrajson",
+      "requested_rev": "5.10.0",
+      "commit": "59875e089937c8b05c2f4b474530e3a9ec706a56",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "peewee-3.17.6",
+      "url": "https://github.com/coleifer/peewee",
+      "requested_rev": "3.17.6",
+      "commit": "0b16576460439297874732c8cf42761371d5c6a4",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "pony-0.7.17",
+      "url": "https://github.com/ponyorm/pony",
+      "requested_rev": "v0.7.17",
+      "commit": "3f605052edf06cf99eadf70c4959acbc51756829",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "loguru-0.7.2",
+      "url": "https://github.com/Delgan/loguru",
+      "requested_rev": "0.7.2",
+      "commit": "e1f48c91cf2646b6429020f784881cd200663114",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "structlog-24.4.0",
+      "url": "https://github.com/hynek/structlog",
+      "requested_rev": "24.4.0",
+      "commit": "42fca8c440d4460a9665acd72e0a5a1b9888c3ca",
+      "license": "Apache-2.0 OR MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "tqdm-4.66.5",
+      "url": "https://github.com/tqdm/tqdm",
+      "requested_rev": "v4.66.5",
+      "commit": "951a2ba8d8754b7385e6e8c08dae9045f73b1438",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "alive-progress-3.1.5",
+      "url": "https://github.com/rsalmei/alive-progress",
+      "requested_rev": "v3.1.5",
+      "commit": "2b4d3cb66c9ca0c0e2b9e921c39759e9dd5a7b50",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "dateutil-2.9.0",
+      "url": "https://github.com/dateutil/dateutil",
+      "requested_rev": "2.9.0.post0",
+      "commit": "1ae807774053c071acc9e7d3d27778fba0a7773e",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "arrow-1.3.0",
+      "url": "https://github.com/arrow-py/arrow",
+      "requested_rev": "1.3.0",
+      "commit": "87a1a774aad0505d9da18ad1d16f6e571f262503",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "jellyfish-1.1.0",
+      "url": "https://github.com/jamesturk/jellyfish",
+      "requested_rev": "v1.1.0",
+      "commit": "0ac9dfb15fc9a7355be64e65e7a3aa11014de956",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "rapidfuzz-3.9.7",
+      "url": "https://github.com/maxbachmann/RapidFuzz",
+      "requested_rev": "v3.9.7",
+      "commit": "cb960f940f90e55c84f5f2b30eea8bc9132f6515",
+      "license": "MIT",
+      "obtain": "clone"
+    }
+  ]
+}

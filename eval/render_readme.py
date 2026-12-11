@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 V1_PATH = ROOT / "eval" / "results.json"
 HELDOUT_PATH = ROOT / "eval" / "results_heldout.json"
+V2_PATH = ROOT / "eval" / "results_heldout_v2.json"
 
 START = "<!-- eval-results:start -->"
 END = "<!-- eval-results:end -->"
@@ -468,11 +469,59 @@ def render_heldout_vs_v1(v1: dict[str, object], heldout: dict[str, object]) -> s
     return " ".join(sentences) + "\n"
 
 
+def render_v2_section(payload: dict[str, object]) -> str:
+    signals = _signals(payload)
+    baselines = payload.get("baselines")
+    combined = payload.get("combined")
+    if not isinstance(baselines, dict) or not isinstance(combined, dict):
+        raise SystemExit("held-out v2 baselines or combined score is missing")
+    lines = [
+        "### Held-out v2",
+        "",
+        "Numbers below are formatted from `eval/results_heldout_v2.json`.",
+        "This set is separate from v1 and from the first held-out set.",
+        "The 0.10 / 0.30 / 0.60 bands were not changed. v1 did not justify a change.",
+        "It does not decide authorship.",
+        "",
+    ]
+    definition = combined.get("definition")
+    if isinstance(definition, str) and definition:
+        lines.append(definition)
+        lines.append("")
+    lines.extend(_summary_table("#### Old signals", signals, SIGNAL_NAMES))
+    lines.append("")
+    lines.extend(_summary_table("#### Combined score", {"combined": combined}, (("combined", "Combined"),)))
+    lines.append("")
+    lines.extend(_summary_table("#### Baselines", baselines, BASELINE_NAMES))
+    lines.extend(
+        [
+            "",
+            "| Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib | Combined |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for row in _pairs(payload):
+        base = row.get("baselines")
+        if not isinstance(base, dict):
+            base = {}
+        lines.append(
+            f"| {row['id']} | {row['kind']} | {_fmt(_score(row, 'token_fingerprint'))} | "
+            f"{_fmt(_score(row, 'structural'))} | {_fmt(_score(row, 'rare_artifacts'))} | "
+            f"{_fmt(_score(row, 'test_cases'))} | {_fmt(base.get('token_jaccard'))} | "
+            f"{_fmt(base.get('difflib_ratio'))} | {_fmt(row.get('combined'))} |"
+        )
+    lines.append("")
+    return "\n".join(lines).rstrip() + "\n"
+
+
 def evaluation_block(v1: dict[str, object], heldout: dict[str, object]) -> str:
     lead = render_heldout_vs_v1(v1, heldout).rstrip()
     v1_section = render_v1_section(v1).rstrip()
     held_section = render_heldout_section(heldout).rstrip()
-    return f"{lead}\n\n{v1_section}\n\n{held_section}\n"
+    parts = [lead, v1_section, held_section]
+    if V2_PATH.is_file():
+        parts.append(render_v2_section(_load(V2_PATH)).rstrip())
+    return "\n\n".join(parts) + "\n"
 
 
 def splice(readme: str, block: str) -> str:

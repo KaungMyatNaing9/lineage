@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "eval"))
 
+from heldout_v2 import BURNED_URLS, HELDOUT_V2_PAIRS, HELDOUT_V2_SOURCES  # noqa: E402
 from lineage.models import BAND_HIGH, BAND_LOW, BAND_MODEST, BAND_SUBSTANTIAL  # noqa: E402
 from render_readme import TOKEN_FULL as RENDER_TOKEN_FULL  # noqa: E402
 from render_readme import evaluation_block, render_v1_section  # noqa: E402
@@ -21,6 +22,7 @@ from run_eval import (  # noqa: E402
     HELDOUT_SOURCES,
     TOKEN_FULL,
     V1_SOURCE_URLS,
+    combined_score,
     difflib_ratio,
     token_set_jaccard,
 )
@@ -85,6 +87,42 @@ def test_v1_table_is_formatted_from_results_json() -> None:
     assert "| Rare artifacts | 1.000 | 0.677 / 1.000 / 1.000 | 0.000 / 0.007 / 0.050 |" in text
     assert "| Test cases | 1.000 | 0.698 / 1.000 / 1.000 | 0.000 / 0.000 / 0.028 |" in text
     assert "tomli_2.0.1_vs_graingert_fork" in text
+
+
+def test_combined_score_averages_only_the_values_that_exist() -> None:
+    row = {
+        "signals": {
+            "token_fingerprint": {"score": 0.2},
+            "structural": {"score": 0.8},
+            "rare_artifacts": {"score": None},
+            "test_cases": {"score": 0.4},
+        },
+        "baselines": {"token_jaccard": 0.6, "difflib_ratio": 0.1},
+    }
+    assert combined_score(row) == 0.5
+
+
+def test_heldout_v2_rules_are_fixed_before_scores() -> None:
+    text = (ROOT / "eval" / "HELDOUT_V2.md").read_text(encoding="utf-8")
+    assert "does not decide authorship" in text
+    assert "before that set was scored" in text
+    assert "Bands were not changed" in text or "bands stay" in text
+    urls = set()
+    for source in HELDOUT_V2_SOURCES:
+        assert str(source["url"]) in text
+        assert str(source["commit"]) in text
+        assert str(source["license"]) in text
+        urls.add(str(source["url"]))
+    assert urls.isdisjoint(BURNED_URLS)
+    assert urls.isdisjoint(V1_SOURCE_URLS)
+    kinds = {pair["kind"] for pair in HELDOUT_V2_PAIRS}
+    same_lineage = [pair for pair in HELDOUT_V2_PAIRS if pair["kind"] in {"vendored_copy", "same_lineage"}]
+    independent = [pair for pair in HELDOUT_V2_PAIRS if pair["kind"] == "independent"]
+    assert len(same_lineage) >= 15
+    assert len(independent) >= 15
+    assert kinds <= {"vendored_copy", "same_lineage", "independent"}
+    for pair in HELDOUT_V2_PAIRS:
+        assert pair["id"] in text
 
 
 def test_readme_says_heldout_numbers_are_lower_than_v1() -> None:
