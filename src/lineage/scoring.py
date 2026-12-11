@@ -20,9 +20,15 @@ def weighted_dice(left: dict[str, float], right: dict[str, float]) -> float | No
     """Dice coefficient over positive weights. Identical key sets score 1."""
     if not left or not right:
         return None
-    shared = set(left) & set(right)
+    # Summing the same weights in two orders can land 1 ulp under 1. Identical
+    # maps are a dice of 1 regardless of that order.
+    if left == right:
+        if sum(left.values()) <= 0:
+            return None
+        return 1.0
+    shared = sorted(set(left) & set(right))
     intersection = sum(min(left[key], right[key]) for key in shared)
-    total = sum(left.values()) + sum(right.values())
+    total = sum(left[key] for key in sorted(left)) + sum(right[key] for key in sorted(right))
     if total <= 0:
         return None
     return (2.0 * intersection) / total

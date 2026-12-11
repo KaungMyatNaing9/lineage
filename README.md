@@ -72,9 +72,20 @@ Not a text-similarity score. Among file pairs that already have strong token ali
 
 ## Evaluation
 
-`eval/RESULTS.md` and `eval/results.json` are the measured numbers for the v1 eval set. Labels were assigned from how each pair was built, before scores were read. AUC is only a description of this set: the chance a labeled-positive score beats a labeled-independent score.
+`eval/RESULTS.md` and `eval/results.json` are the measured numbers for the v1 eval set. `eval/results_heldout.json` is a separate set, built from the rules in `eval/HELDOUT.md`. Labels were assigned from how each pair was built, before scores were read. AUC is only a description of that set: the chance a labeled-positive score beats a labeled-independent score. Ties count as 0.5.
 
-On that set (21 full positives, 12 independent pairs for tokens):
+It does not decide authorship. Similarity can come from a shared specification, a standard algorithm, common idioms, generated code, a vendored library, or two independent implementations of the same idea. This report does not determine authorship, does not reach a legal conclusion, and is not legal advice.
+
+Bands are fixed labels for this version, not a decision threshold: low below 0.10, modest below 0.30, substantial below 0.60, high at or above 0.60. The held-out set does not change those bands.
+
+<!-- eval-results:start -->
+The held-out numbers are lower than v1. On v1, full AUC is 1.000 for token fingerprints, structural, rare artifacts, and test cases. There are only 6 positive pairs and 5 negative pairs. A simple token-set Jaccard baseline (AUC 0.867) beat the token fingerprints signal (0.700) and the structural signal (0.733). Only rare artifacts (0.900) edged past that baseline. Three documented same-lineage pairs scored below 0.60 on token fingerprints, structural, and rare artifacts: `appdirs_1.4.4_vs_platformdirs_4.0.0`, `blessings_1.7_vs_blessed_1.20.0`, and `pyjwt_2.9.0_vs_python_jose_3.3.0`.
+
+### v1
+
+Numbers below are formatted from `eval/results.json`.
+
+On that set (21 full positives, 12 independent pairs for token fingerprints):
 
 | Signal | Full AUC | Full min / median / max | Independent min / median / max |
 | --- | ---: | --- | --- |
@@ -83,34 +94,112 @@ On that set (21 full positives, 12 independent pairs for tokens):
 | Rare artifacts | 1.000 | 0.677 / 1.000 / 1.000 | 0.000 / 0.007 / 0.050 |
 | Test cases | 1.000 | 0.698 / 1.000 / 1.000 | 0.000 / 0.000 / 0.028 |
 
-The token minimum of 0.135 is `tomli` 2.0.1 versus the `graingert/tomli` fork. That fork is an ancestor of 2.0.1, not a near-duplicate of it. Its structural score is 0.751 and its artifact score is 0.732. The vendored pair, CPython 3.11.9 `Lib/tomllib` against tomli 2.0.1, scores 0.994 (tokens), 1.000 (structural), and 0.991 (artifacts). Tomli 2.0.1 against 2.0.2 scores 0.978 on tokens.
+The lowest full-positive token score is 0.135 on `tomli_2.0.1_vs_graingert_fork`. graingert/tomli is a fork that was behind hukkin/tomli and not ahead of tag 2.0.1. On that pair, structural is 0.751, artifacts are 0.732, and tests are 0.698.
 
-Synthetic rename, reformat, and reorder of the slug, JSON, and argv fixtures score 1.000 on tokens. Keeping 70%, 40%, and 20% of slug's functions scores token Dice 0.685, 0.391, and 0.164, with rewrite containment 1.000 in each case. A hand port from Python to JavaScript scores tokens 0.000, structural 0.244, artifacts 0.584, and tests 0.762.
+Vendored pair `tomli_2.0.1_vs_cpython_3.11.9_tomllib`: tokens 0.994, structural 1.000, artifacts 0.991, tests n/a. CPython 3.11 Lib/tomllib is tomli 2.0.1 incorporated under the MIT license, with small adaptations.
 
-No independent pair reached 0.30 on tokens, structure, or artifacts. The highest structural score among independent pairs is 0.116 (a ring buffer against a linked queue). Two MIT TOML libraries, tomli and uiri/toml, score 0.000 on tokens.
+Adjacent releases `tomli_2.0.1_vs_tomli_2.0.2`: tokens 0.978, structural 0.984, artifacts 0.981, tests n/a. Adjacent releases of the same MIT library.
 
-Regenerate with:
+Same-specification independent pair `tomli_vs_uiri_toml`: tokens 0.000, structural 0.008, artifacts 0.013, tests 0.028. Independent MIT TOML libraries (tomli and uiri/toml).
+
+Keeping 70%, 40%, and 20% of slug's functions scores token Dice 0.685, 0.391, and 0.164, with rewrite containment 1.000, 1.000, and 1.000.
+
+The Python-to-JavaScript port `slug_vs_slug_js`: tokens 0.000, structural 0.244, artifacts 0.584, tests 0.762. Hand port of the slug helper from Python to JavaScript. Strings and the typo are kept.
+
+Independent pairs at or above 0.30: token fingerprints none; structural none; rare artifacts none; test cases none.
+
+The highest independent structural score is 0.116 on `ring_vs_queue`. Ring buffer versus linked queue.
+
+### Held-out
+
+Numbers below are formatted from `eval/results_heldout.json`.
+This set is separate from v1. The 0.10 / 0.30 / 0.60 bands were not changed from it.
+It does not decide authorship.
+
+JPlag was not tried. Its license is GPL-3.0, which is not compatible with this MIT project, so it was not installed.
+
+#### Lineage signals
+
+| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |
+| --- | ---: | --- | --- |
+| Token fingerprints | 0.700 | 0.000 / 0.488 / 1.000 (6) | 0.000 / 0.001 / 0.036 (5) |
+| Structural | 0.733 | 0.011 / 0.511 / 1.000 (6) | 0.007 / 0.016 / 0.130 (5) |
+| Rare artifacts | 0.900 | 0.049 / 0.545 / 1.000 (6) | 0.015 / 0.021 / 0.165 (5) |
+| Test cases | n/a | n/a / n/a / n/a (0) | 0.007 / 0.007 / 0.007 (1) |
+
+A same-lineage label records a documented fork or derivation. It is not a promise of a near-duplicate.
+Test-case AUC is not defined for this set (0 full-positive scores, 1 independent score). The held-out paths are library directories, so a side with no test file has no test score.
+
+- **Token fingerprints** independent ≥ 0.30: none.
+- **Token fingerprints** full-positive < 0.60: `appdirs_1.4.4_vs_platformdirs_4.0.0`, `blessings_1.7_vs_blessed_1.20.0`, `pyjwt_2.9.0_vs_python_jose_3.3.0`.
+- **Structural** independent ≥ 0.30: none.
+- **Structural** full-positive < 0.60: `appdirs_1.4.4_vs_platformdirs_4.0.0`, `blessings_1.7_vs_blessed_1.20.0`, `pyjwt_2.9.0_vs_python_jose_3.3.0`.
+- **Rare artifacts** independent ≥ 0.30: none.
+- **Rare artifacts** full-positive < 0.60: `appdirs_1.4.4_vs_platformdirs_4.0.0`, `blessings_1.7_vs_blessed_1.20.0`, `pyjwt_2.9.0_vs_python_jose_3.3.0`.
+- **Test cases** independent ≥ 0.30: none.
+- **Test cases** full-positive < 0.60: none.
+
+#### Baselines on the same pairs
+
+| Name | AUC | Full min / median / max (n) | Independent min / median / max (n) |
+| --- | ---: | --- | --- |
+| Token-set Jaccard | 0.867 | 0.169 / 0.678 / 1.000 (6) | 0.142 / 0.199 / 0.290 (5) |
+| difflib ratio | 0.767 | 0.006 / 0.516 / 1.000 (6) | 0.005 / 0.009 / 0.033 (5) |
+
+Token-set Jaccard is the Jaccard index of the identifier and integer sets.
+difflib ratio is `SequenceMatcher.ratio` on the same non-test source,
+with the leading license header left out.
+
+| Pair | Kind | Token | Structural | Artifacts | Tests | Jaccard | difflib |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| resolvelib_1.2.1_vs_pip_26.3.1 | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 |
+| pyproject_hooks_1.3.3_vs_pip_26.3.1 | vendored_copy | 1.000 | 1.000 | 1.000 | n/a | 1.000 | 1.000 |
+| appdirs_1.4.4_vs_platformdirs_4.0.0 | same_lineage | 0.000 | 0.011 | 0.103 | n/a | 0.363 | 0.034 |
+| blessings_1.7_vs_blessed_1.20.0 | same_lineage | 0.008 | 0.013 | 0.049 | n/a | 0.169 | 0.006 |
+| pyjwt_2.9.0_vs_python_jose_3.3.0 | same_lineage | 0.000 | 0.071 | 0.104 | n/a | 0.242 | 0.008 |
+| resolvelib_1.2.0_vs_1.2.1 | adjacent_release | 0.968 | 0.950 | 0.986 | n/a | 0.994 | 0.997 |
+| semver_3.0.2_vs_semantic_version_2.10.0 | independent | 0.001 | 0.016 | 0.017 | n/a | 0.199 | 0.005 |
+| pyiso8601_1.1.0_vs_isodate_0.6.1 | independent | 0.000 | 0.007 | 0.021 | 0.007 | 0.145 | 0.017 |
+| webcolors_24.8.0_vs_colour_0.1.5 | independent | 0.000 | 0.012 | 0.165 | n/a | 0.142 | 0.006 |
+| python_ulid_3.0.0_vs_ulid_py_1.1.0 | independent | 0.036 | 0.130 | 0.048 | n/a | 0.290 | 0.033 |
+| mistune_3.4.0_vs_markdown2_2.5.6 | independent | 0.001 | 0.070 | 0.015 | n/a | 0.199 | 0.009 |
+<!-- eval-results:end -->
+
+Held-out repositories are listed with URL, commit, and license in `eval/HELDOUT.md`. Those rules were fixed before that set was scored. Clones and downloads go only to `eval/cache/`, which is not committed.
+
+Regenerate the v1 snapshot with:
 
 ```bash
 python eval/run_eval.py --fetch
 ```
 
-`--fetch` clones small MIT repositories listed in `eval/RESULTS.md` and downloads CPython's vendored `tomllib` files. Those third-party trees are cached under `eval/cache/` and are not committed. The synthetic half does not need a network connection. `tests/test_eval_synthetic.py` checks that the synthetic separation still holds.
+Score the held-out set with:
+
+```bash
+python eval/run_eval.py --heldout
+```
+
+`python eval/render_readme.py` rewrites the tables above from the JSON files. `python eval/render_readme.py --check` fails if the README and the JSON disagree.
+
+`--fetch` clones the permissive repositories listed for v1 and downloads CPython's vendored `tomllib` files. Those third-party trees are cached under `eval/cache/` and are not committed. The synthetic half does not need a network connection. `tests/test_eval_synthetic.py` checks that the synthetic separation still holds.
 
 ## Tests
 
 ```bash
 pytest
-ruff check src tests eval/run_eval.py
+ruff check src tests eval/run_eval.py eval/render_readme.py
 mypy src
+python eval/render_readme.py --check
 ```
 
-Covered: tokenization, winnowing, structural hashes, rarity weights, the boilerplate filter, report rendering, the CLI (including a local `--rev-a` / `--rev-b` checkout), an end-to-end fixture, and the synthetic eval lock.
+GitHub Actions runs those commands on Python 3.10 and 3.12 (`.github/workflows/ci.yml`).
+
+Covered: tokenization, winnowing, structural hashes, rarity weights, the boilerplate filter, report rendering, the CLI (including a local `--rev-a` / `--rev-b` checkout), an end-to-end fixture, the synthetic eval lock, the baseline metrics, and the held-out source list.
 
 ## Limits
 
 - Token fingerprints are same-language. A translation will not score high on that signal.
-- Structural comparison across languages is a shared vocabulary of control events, not a semantic translation. One hand port is in the eval. It scored 0.244.
+- Structural comparison across languages is a shared vocabulary of control events, not a semantic translation. One hand port is in the eval. Its scores are in the evaluation tables.
 - Python grammar shapes are used only when the file parses. Other languages use the lexer approximation.
 - Statement reordering inside a function changes token fingerprints. Whole-function reordering does not.
 - Renames of keywords, builtins, or dunder names are not normalized away. Renames of user-defined names are.

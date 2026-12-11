@@ -1,0 +1,793 @@
+{
+  "eval_set": "lineage-heldout",
+  "tool_version": "0.1.0",
+  "python": "3.12.3",
+  "bands": {
+    "low": 0.1,
+    "modest": 0.3,
+    "substantial": 0.6,
+    "high": 0.6
+  },
+  "bands_note": "These are the v1 labels. They were not changed from this set.",
+  "jplag": {
+    "status": "not_tried",
+    "license": "GPL-3.0",
+    "reason": "JPlag was not tried. Its license is GPL-3.0, which is not compatible with this MIT project, so it was not installed."
+  },
+  "summary": {
+    "n_pairs": 11,
+    "signals": {
+      "token_fingerprint": {
+        "full_auc": 0.7,
+        "full_plus_partial_auc": 0.7,
+        "full": {
+          "n": 6,
+          "min": 0.0,
+          "median": 0.4882429694417526,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 5,
+          "min": 0.0,
+          "median": 0.0007264341182026134,
+          "max": 0.036032863053636476
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "appdirs_1.4.4_vs_platformdirs_4.0.0",
+          "blessings_1.7_vs_blessed_1.20.0",
+          "pyjwt_2.9.0_vs_python_jose_3.3.0"
+        ]
+      },
+      "structural": {
+        "full_auc": 0.7333333333333333,
+        "full_plus_partial_auc": 0.7333333333333333,
+        "full": {
+          "n": 6,
+          "min": 0.010512694112060903,
+          "median": 0.5107663709238194,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 5,
+          "min": 0.006928788618406496,
+          "median": 0.01632029783679866,
+          "max": 0.13012296332694423
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "appdirs_1.4.4_vs_platformdirs_4.0.0",
+          "blessings_1.7_vs_blessed_1.20.0",
+          "pyjwt_2.9.0_vs_python_jose_3.3.0"
+        ]
+      },
+      "rare_artifacts": {
+        "full_auc": 0.9,
+        "full_plus_partial_auc": 0.9,
+        "full": {
+          "n": 6,
+          "min": 0.049057567019237226,
+          "median": 0.5450269768961704,
+          "max": 1.0
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 5,
+          "min": 0.014709369298196799,
+          "median": 0.021025737620593225,
+          "max": 0.16491952129707124
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": [
+          "appdirs_1.4.4_vs_platformdirs_4.0.0",
+          "blessings_1.7_vs_blessed_1.20.0",
+          "pyjwt_2.9.0_vs_python_jose_3.3.0"
+        ]
+      },
+      "test_cases": {
+        "full_auc": null,
+        "full_plus_partial_auc": null,
+        "full": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "partial_or_other": {
+          "n": 0,
+          "min": null,
+          "median": null,
+          "max": null
+        },
+        "independent": {
+          "n": 1,
+          "min": 0.007053001706110568,
+          "median": 0.007053001706110568,
+          "max": 0.007053001706110568
+        },
+        "independent_at_or_above_0_30": [],
+        "full_below_0_60": []
+      }
+    }
+  },
+  "baselines": {
+    "token_jaccard": {
+      "full_auc": 0.8666666666666667,
+      "full": {
+        "n": 6,
+        "min": 0.16889259877573734,
+        "median": 0.6783630887779466,
+        "max": 1.0
+      },
+      "independent": {
+        "n": 5,
+        "min": 0.14249037227214378,
+        "median": 0.19873150105708245,
+        "max": 0.2897196261682243
+      }
+    },
+    "difflib_ratio": {
+      "full_auc": 0.7666666666666667,
+      "full": {
+        "n": 6,
+        "min": 0.006157129152880832,
+        "median": 0.5155230348308524,
+        "max": 1.0
+      },
+      "independent": {
+        "n": 5,
+        "min": 0.0053463042361598856,
+        "median": 0.008732961047171221,
+        "max": 0.03257674207345538
+      }
+    }
+  },
+  "pairs": [
+    {
+      "id": "resolvelib_1.2.1_vs_pip_26.3.1",
+      "group": "heldout",
+      "kind": "vendored_copy",
+      "note": "pip 26.3.1 vendor.txt pins resolvelib==1.2.1. This pair is that pin against pip's vendored package directory.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000209,
+          "coverage": 1.0000000000000209
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.000000000000002,
+          "coverage": 1.000000000000002
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999922,
+          "coverage": 0.9999999999999922
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      }
+    },
+    {
+      "id": "pyproject_hooks_1.3.3_vs_pip_26.3.1",
+      "group": "heldout",
+      "kind": "vendored_copy",
+      "note": "pip 26.3.1 vendor.txt pins pyproject-hooks==1.3.3. This pair is that pin against pip's vendored package directory.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000058,
+          "coverage": 1.0000000000000058
+        },
+        "structural": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 1.0000000000000018,
+          "coverage": 1.0000000000000018
+        },
+        "rare_artifacts": {
+          "score": 1.0,
+          "band": "high",
+          "containment": 0.9999999999999972,
+          "coverage": 0.9999999999999972
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 1.0,
+        "difflib_ratio": 1.0
+      }
+    },
+    {
+      "id": "appdirs_1.4.4_vs_platformdirs_4.0.0",
+      "group": "heldout",
+      "kind": "same_lineage",
+      "note": "platformdirs 4.0.0 README describes the project as a friendly fork of ActiveState appdirs and calls appdirs the ancestor.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.010512694112060903,
+          "band": "low",
+          "containment": 0.01022325105130874,
+          "coverage": 0.010819004276646206
+        },
+        "rare_artifacts": {
+          "score": 0.10262451568575746,
+          "band": "modest",
+          "containment": 0.061894684969911525,
+          "coverage": 0.30011603162065525
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.3628536285362854,
+        "difflib_ratio": 0.03367486491940004
+      }
+    },
+    {
+      "id": "blessings_1.7_vs_blessed_1.20.0",
+      "group": "heldout",
+      "kind": "same_lineage",
+      "note": "blessed 1.20.0 README says blessed is a fork of erikrose/blessings.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.00801233955494847,
+          "band": "low",
+          "containment": 0.004520649274582716,
+          "coverage": 0.035201574795847276
+        },
+        "structural": {
+          "score": 0.01328160793288778,
+          "band": "low",
+          "containment": 0.007474876752603505,
+          "coverage": 0.0595142198751336
+        },
+        "rare_artifacts": {
+          "score": 0.049057567019237226,
+          "band": "low",
+          "containment": 0.02783812495523722,
+          "coverage": 0.2063357171091447
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.16889259877573734,
+        "difflib_ratio": 0.006157129152880832
+      }
+    },
+    {
+      "id": "pyjwt_2.9.0_vs_python_jose_3.3.0",
+      "group": "heldout",
+      "kind": "same_lineage",
+      "note": "python-jose 3.3.0 README says the library was originally based heavily on PyJWT.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.07122983004266666,
+          "band": "low",
+          "containment": 0.05297133439401084,
+          "coverage": 0.10869578180273563
+        },
+        "rare_artifacts": {
+          "score": 0.10423087761161674,
+          "band": "modest",
+          "containment": 0.0865809225006098,
+          "coverage": 0.1309194673803917
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.24184360435007768,
+        "difflib_ratio": 0.008032036743997394
+      }
+    },
+    {
+      "id": "resolvelib_1.2.0_vs_1.2.1",
+      "group": "heldout",
+      "kind": "adjacent_release",
+      "note": "resolvelib 1.2.0 and 1.2.1 are consecutive releases in that repository's changelog.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.9684735993285567,
+          "band": "high",
+          "containment": 0.9618174098330521,
+          "coverage": 0.9752225582072311
+        },
+        "structural": {
+          "score": 0.9503029118049722,
+          "band": "high",
+          "containment": 0.9503029118049741,
+          "coverage": 0.9503029118049741
+        },
+        "rare_artifacts": {
+          "score": 0.9858230761807242,
+          "band": "high",
+          "containment": 0.9720425036572696,
+          "coverage": 0.9999999999999926
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.9938725490196079,
+        "difflib_ratio": 0.9973712047423048
+      }
+    },
+    {
+      "id": "semver_3.0.2_vs_semantic_version_2.10.0",
+      "group": "heldout",
+      "kind": "independent",
+      "note": "Separate libraries that both implement Semantic Versioning 2.0.0. Neither README describes the other as a fork.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.001489489952663003,
+          "band": "low",
+          "containment": 0.0011366951034881112,
+          "coverage": 0.002159835931384036
+        },
+        "structural": {
+          "score": 0.01632029783679866,
+          "band": "low",
+          "containment": 0.016141190609850246,
+          "coverage": 0.01650342451383709
+        },
+        "rare_artifacts": {
+          "score": 0.017059812984842812,
+          "band": "low",
+          "containment": 0.01850825789708396,
+          "coverage": 0.015821622510305357
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.1988472622478386,
+        "difflib_ratio": 0.0053463042361598856
+      }
+    },
+    {
+      "id": "pyiso8601_1.1.0_vs_isodate_0.6.1",
+      "group": "heldout",
+      "kind": "independent",
+      "note": "Separate ISO 8601 parsers. Neither README names the other project.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.006928788618406496,
+          "band": "low",
+          "containment": 0.0038407061629661273,
+          "coverage": 0.03535822866394709
+        },
+        "rare_artifacts": {
+          "score": 0.021025737620593225,
+          "band": "low",
+          "containment": 0.011474584093909682,
+          "coverage": 0.1254329626319246
+        },
+        "test_cases": {
+          "score": 0.007053001706110568,
+          "band": "low",
+          "containment": 0.004075990581896743,
+          "coverage": 0.02615878606941426
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.14492753623188406,
+        "difflib_ratio": 0.017007932115845784
+      }
+    },
+    {
+      "id": "webcolors_24.8.0_vs_colour_0.1.5",
+      "group": "heldout",
+      "kind": "independent",
+      "note": "Separate libraries for HTML and CSS color values. Neither README names the other project.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0,
+          "band": "low",
+          "containment": 0.0,
+          "coverage": 0.0
+        },
+        "structural": {
+          "score": 0.011909836083699523,
+          "band": "low",
+          "containment": 0.010255422654799621,
+          "coverage": 0.014200705938080822
+        },
+        "rare_artifacts": {
+          "score": 0.16491952129707124,
+          "band": "modest",
+          "containment": 0.18359391105209996,
+          "coverage": 0.1496933518645661
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.14249037227214378,
+        "difflib_ratio": 0.006470630526996909
+      }
+    },
+    {
+      "id": "python_ulid_3.0.0_vs_ulid_py_1.1.0",
+      "group": "heldout",
+      "kind": "independent",
+      "note": "Separate implementations of the ULID specification. Neither README names the other project.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.036032863053636476,
+          "band": "low",
+          "containment": 0.03200369528540969,
+          "coverage": 0.041222671901112784
+        },
+        "structural": {
+          "score": 0.13012296332694423,
+          "band": "modest",
+          "containment": 0.13930621825031983,
+          "coverage": 0.12207557573726244
+        },
+        "rare_artifacts": {
+          "score": 0.048230284629261884,
+          "band": "low",
+          "containment": 0.03682828955199638,
+          "coverage": 0.06985834641642011
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.2897196261682243,
+        "difflib_ratio": 0.03257674207345538
+      }
+    },
+    {
+      "id": "mistune_3.4.0_vs_markdown2_2.5.6",
+      "group": "heldout",
+      "kind": "independent",
+      "note": "Separate Markdown parsers. The mistune README benchmarks markdown2 as another parser.",
+      "signals": {
+        "token_fingerprint": {
+          "score": 0.0007264341182026134,
+          "band": "low",
+          "containment": 0.0008588086344340079,
+          "coverage": 0.0006294173711902216
+        },
+        "structural": {
+          "score": 0.07028880986783981,
+          "band": "low",
+          "containment": 0.0724435137069549,
+          "coverage": 0.06825857947559866
+        },
+        "rare_artifacts": {
+          "score": 0.014709369298196799,
+          "band": "low",
+          "containment": 0.010958301209797228,
+          "coverage": 0.022364990372966596
+        },
+        "test_cases": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        },
+        "git_timing": {
+          "score": null,
+          "band": "unavailable",
+          "containment": null,
+          "coverage": null
+        }
+      },
+      "baselines": {
+        "token_jaccard": 0.19873150105708245,
+        "difflib_ratio": 0.008732961047171221
+      }
+    }
+  ],
+  "sources": [
+    {
+      "name": "resolvelib-1.2.0",
+      "url": "https://github.com/sarugaku/resolvelib",
+      "requested_rev": "1.2.0",
+      "commit": "50f221ba803f6c127b6e20ff2c9a4470524e1239",
+      "license": "ISC",
+      "obtain": "clone"
+    },
+    {
+      "name": "resolvelib-1.2.1",
+      "url": "https://github.com/sarugaku/resolvelib",
+      "requested_rev": "1.2.1",
+      "commit": "982d9f7daefbeca5a7feaac46ad09234ddefe2f5",
+      "license": "ISC",
+      "obtain": "clone"
+    },
+    {
+      "name": "pyproject-hooks-1.3.3",
+      "url": "https://github.com/pypa/pyproject-hooks",
+      "requested_rev": "v1.3.3",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "pip-26.3.1",
+      "url": "https://github.com/pypa/pip",
+      "requested_rev": "26.3.1",
+      "commit": "b95c41a579e8dd1cbe06fd2ecd290599acd77d08",
+      "license": "MIT",
+      "obtain": "download",
+      "sparse": [
+        "src/pip/_vendor/resolvelib",
+        "src/pip/_vendor/pyproject_hooks"
+      ],
+      "note": "Only the listed paths were downloaded. The pip git repository was not cloned."
+    },
+    {
+      "name": "platformdirs-4.0.0",
+      "url": "https://github.com/platformdirs/platformdirs",
+      "requested_rev": "4.0.0",
+      "commit": "3935ea2cb801ae4a8a75da73bd49e52e0daaa01d",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "appdirs-1.4.4",
+      "url": "https://github.com/ActiveState/appdirs",
+      "requested_rev": "1.4.4",
+      "commit": "7af32e0b1fe57070ae8b5a717cdaebc094449518",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "blessed-1.20.0",
+      "url": "https://github.com/jquast/blessed",
+      "requested_rev": "1.20.0",
+      "commit": "d404d8ccde9ba900bc968c1213b915a691581603",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "blessings-1.7",
+      "url": "https://github.com/erikrose/blessings",
+      "requested_rev": "1.7",
+      "commit": "a6be73029a1329ac927628cdca17e109c4bd902f",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "semver-3.0.2",
+      "url": "https://github.com/python-semver/python-semver",
+      "requested_rev": "3.0.2",
+      "commit": "ec9348aefd8e9f287f451fcf2e837621a40e3ca4",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "semantic-version-2.10.0",
+      "url": "https://github.com/rbarrois/python-semanticversion",
+      "requested_rev": "2.10.0",
+      "commit": "e49b5b065b845cd7798c0219e0fa8986c75f6a4a",
+      "license": "BSD-2-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "pyiso8601-1.1.0",
+      "url": "https://github.com/micktwomey/pyiso8601",
+      "requested_rev": "1.1.0",
+      "commit": "e3b4ed3deb40bdff78339281590a841d14811ee0",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "isodate-0.6.1",
+      "url": "https://github.com/gweis/isodate",
+      "requested_rev": "0.6.1",
+      "commit": "4f36d7e6f6adee4c1ec719bb9beb035df4a7d76c",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "webcolors-24.8.0",
+      "url": "https://github.com/ubernostrum/webcolors",
+      "requested_rev": "24.8.0",
+      "commit": "ec0702e3d9e9a2b1d5e2ed53c82668b45f601626",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "colour-0.1.5",
+      "url": "https://github.com/vaab/colour",
+      "requested_rev": "0.1.5",
+      "commit": "11f138eb7841d2045160b378a2eec0c2321144c0",
+      "license": "BSD-2-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "python-ulid-3.0.0",
+      "url": "https://github.com/mdomke/python-ulid",
+      "requested_rev": "3.0.0",
+      "commit": "1f1a9e19f740b91c78f00e62de6983376f90ab41",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "ulid-py-1.1.0",
+      "url": "https://github.com/ahawker/ulid",
+      "requested_rev": "v1.1.0",
+      "commit": "c07998bd51ec06d557172975385aa188abb91a6d",
+      "license": "Apache-2.0",
+      "obtain": "clone"
+    },
+    {
+      "name": "pyjwt-2.9.0",
+      "url": "https://github.com/jpadilla/pyjwt",
+      "requested_rev": "2.9.0",
+      "commit": "868cf4ab2ca5a0a39da40e5a14dd740b203662b2",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "python-jose-3.3.0",
+      "url": "https://github.com/mpdavis/python-jose",
+      "requested_rev": "3.3.0",
+      "commit": "e5fcca27712c0ebdeb55d3c3cdad1c6e0f708ac3",
+      "license": "MIT",
+      "obtain": "clone"
+    },
+    {
+      "name": "mistune-3.4.0",
+      "url": "https://github.com/lepture/mistune",
+      "requested_rev": "v3.4.0",
+      "commit": "f19057fdf339affb61ca63c7fe28df7a951ec588",
+      "license": "BSD-3-Clause",
+      "obtain": "clone"
+    },
+    {
+      "name": "markdown2-2.5.6",
+      "url": "https://github.com/trentm/python-markdown2",
+      "requested_rev": "2.5.6",
+      "commit": "601effaed103ad0bcb4c4a3e34223a83205284d7",
+      "license": "MIT",
+      "obtain": "clone"
+    }
+  ]
+}
