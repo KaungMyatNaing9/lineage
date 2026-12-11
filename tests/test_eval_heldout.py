@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "eval"))
 from heldout_v2 import BURNED_URLS, HELDOUT_V2_PAIRS, HELDOUT_V2_SOURCES  # noqa: E402
 from lineage.models import BAND_HIGH, BAND_LOW, BAND_MODEST, BAND_SUBSTANTIAL  # noqa: E402
 from render_readme import TOKEN_FULL as RENDER_TOKEN_FULL  # noqa: E402
-from render_readme import evaluation_block, render_v1_section  # noqa: E402
+from render_readme import evaluation_block, render_v1_section, v2_honesty_paragraph  # noqa: E402
 from render_readme import main as render_readme_main  # noqa: E402
 from run_eval import (  # noqa: E402
     HELDOUT_PAIRS,
@@ -100,6 +100,19 @@ def test_combined_score_averages_only_the_values_that_exist() -> None:
         "baselines": {"token_jaccard": 0.6, "difflib_ratio": 0.1},
     }
     assert combined_score(row) == 0.5
+
+
+def test_v2_note_quotes_the_printed_margin() -> None:
+    v2 = json.loads((ROOT / "eval" / "results_heldout_v2.json").read_text(encoding="utf-8"))
+    first = json.loads((ROOT / "eval" / "results_heldout.json").read_text(encoding="utf-8"))
+    paragraph = v2_honesty_paragraph(v2, first)
+    rules = (ROOT / "eval" / "HELDOUT_V2.md").read_text(encoding="utf-8")
+    assert paragraph in rules
+    assert "13 of the 16 positive pairs" in paragraph
+    assert "AUC 1.000" in paragraph
+    assert "0.700, 0.733, and 0.900" in paragraph
+    assert "0.105 (newspaper4k vs newspaper)" in paragraph
+    assert "0.097" in paragraph
 
 
 def test_heldout_v2_rules_are_fixed_before_scores() -> None:
