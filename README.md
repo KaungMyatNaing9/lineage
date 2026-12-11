@@ -79,6 +79,8 @@ It does not decide authorship. Similarity can come from a shared specification, 
 Bands are fixed labels for this version, not a decision threshold: low below 0.10, modest below 0.30, substantial below 0.60, high at or above 0.60. The held-out set does not change those bands.
 
 <!-- eval-results:start -->
+The held-out numbers are lower than v1. On v1, full AUC is 1.000 for token fingerprints, structural, rare artifacts, and test cases. There are only 6 positive pairs and 5 negative pairs. A simple token-set Jaccard baseline (AUC 0.867) beat the token fingerprints signal (0.700) and the structural signal (0.733). Only rare artifacts (0.900) edged past that baseline. Three documented same-lineage pairs scored below 0.60 on token fingerprints, structural, and rare artifacts: `appdirs_1.4.4_vs_platformdirs_4.0.0`, `blessings_1.7_vs_blessed_1.20.0`, and `pyjwt_2.9.0_vs_python_jose_3.3.0`.
+
 ### v1
 
 Numbers below are formatted from `eval/results.json`.

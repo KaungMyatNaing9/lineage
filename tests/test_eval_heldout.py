@@ -14,8 +14,8 @@ sys.path.insert(0, str(ROOT / "eval"))
 
 from lineage.models import BAND_HIGH, BAND_LOW, BAND_MODEST, BAND_SUBSTANTIAL  # noqa: E402
 from render_readme import TOKEN_FULL as RENDER_TOKEN_FULL  # noqa: E402
+from render_readme import evaluation_block, render_v1_section  # noqa: E402
 from render_readme import main as render_readme_main  # noqa: E402
-from render_readme import render_v1_section  # noqa: E402
 from run_eval import (  # noqa: E402
     HELDOUT_PAIRS,
     HELDOUT_SOURCES,
@@ -85,6 +85,26 @@ def test_v1_table_is_formatted_from_results_json() -> None:
     assert "| Rare artifacts | 1.000 | 0.677 / 1.000 / 1.000 | 0.000 / 0.007 / 0.050 |" in text
     assert "| Test cases | 1.000 | 0.698 / 1.000 / 1.000 | 0.000 / 0.000 / 0.028 |" in text
     assert "tomli_2.0.1_vs_graingert_fork" in text
+
+
+def test_readme_says_heldout_numbers_are_lower_than_v1() -> None:
+    v1 = json.loads((ROOT / "eval" / "results.json").read_text(encoding="utf-8"))
+    heldout = json.loads((ROOT / "eval" / "results_heldout.json").read_text(encoding="utf-8"))
+    text = evaluation_block(v1, heldout)
+    jaccard = heldout["baselines"]["token_jaccard"]["full_auc"]
+    token = heldout["summary"]["signals"]["token_fingerprint"]["full_auc"]
+    structural = heldout["summary"]["signals"]["structural"]["full_auc"]
+    rare = heldout["summary"]["signals"]["rare_artifacts"]["full_auc"]
+    assert text.startswith("The held-out numbers are lower than v1.")
+    assert f"AUC {jaccard:.3f}" in text
+    assert f"token fingerprints signal ({token:.3f})" in text
+    assert f"structural signal ({structural:.3f})" in text
+    assert f"Only rare artifacts ({rare:.3f}) edged past that baseline." in text
+    assert "only 6 positive pairs and 5 negative pairs" in text
+    assert "scored below 0.60" in text
+    assert "`appdirs_1.4.4_vs_platformdirs_4.0.0`" in text
+    assert "`blessings_1.7_vs_blessed_1.20.0`" in text
+    assert "`pyjwt_2.9.0_vs_python_jose_3.3.0`" in text
 
 
 def test_readme_tables_match_the_json_files() -> None:

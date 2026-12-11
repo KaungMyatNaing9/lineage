@@ -346,8 +346,133 @@ def render_heldout_section(payload: dict[str, object]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _oxford(ids: list[object]) -> str:
+    names = [f"`{item}`" for item in ids]
+    if len(names) <= 1:
+        return "".join(names)
+    if len(names) == 2:
+        return f"{names[0]} and {names[1]}"
+    return ", ".join(names[:-1]) + f", and {names[-1]}"
+
+
+def _full_auc(payload: dict[str, object], signal: str) -> object:
+    block = _signals(payload)[signal]
+    if not isinstance(block, dict):
+        raise SystemExit(f"{signal} summary is missing")
+    return block.get("full_auc")
+
+
+def render_heldout_vs_v1(v1: dict[str, object], heldout: dict[str, object]) -> str:
+    """Plain comparison of the two result files. Every figure is formatted from those files."""
+    held_signals = _signals(heldout)
+    v1_aucs = [_fmt(_full_auc(v1, key)) for key, _label in SIGNAL_NAMES]
+    if len(set(v1_aucs)) == 1:
+        v1_sentence = (
+            "On v1, full AUC is "
+            f"{v1_aucs[0]} for token fingerprints, structural, rare artifacts, and test cases."
+        )
+    else:
+        bits = [f"{label} {auc}" for (_key, label), auc in zip(SIGNAL_NAMES, v1_aucs, strict=True)]
+        v1_sentence = "On v1, full AUC is " + ", ".join(bits) + "."
+    rows = _pairs(heldout)
+    positive = sum(1 for row in rows if row.get("kind") in TOKEN_FULL)
+    negative = sum(1 for row in rows if row.get("kind") == "independent")
+    token_auc = _full_auc(heldout, "token_fingerprint")
+    structural_auc = _full_auc(heldout, "structural")
+    rare_auc = _full_auc(heldout, "rare_artifacts")
+    baselines = heldout["baselines"]
+    if not isinstance(baselines, dict):
+        raise SystemExit("baselines summary is missing")
+    jaccard_block = baselines["token_jaccard"]
+    if not isinstance(jaccard_block, dict):
+        raise SystemExit("token_jaccard summary is missing")
+    jaccard_auc = jaccard_block.get("full_auc")
+    token = _fmt(token_auc)
+    structural = _fmt(structural_auc)
+    rare = _fmt(rare_auc)
+    jaccard = _fmt(jaccard_auc)
+    below_sets = []
+    for key in ("token_fingerprint", "structural", "rare_artifacts"):
+        block = held_signals[key]
+        if not isinstance(block, dict):
+            raise SystemExit(f"{key} summary is missing")
+        listed = block.get("full_below_0_60")
+        if not isinstance(listed, list):
+            raise SystemExit(f"{key} full_below_0_60 is missing")
+        below_sets.append(listed)
+    below = below_sets[0]
+    kind_by_id = {str(row.get("id")): str(row.get("kind")) for row in rows}
+    same_lineage = [item for item in below if kind_by_id.get(str(item)) == "same_lineage"]
+    if below_sets[0] == below_sets[1] == below_sets[2] and len(same_lineage) == len(below):
+        count = "Three" if len(below) == 3 else str(len(below))
+        low_sentence = (
+            f"{count} documented same-lineage pairs scored below 0.60 "
+            "on token fingerprints, structural, and rare artifacts: "
+            f"{_oxford(below)}."
+        )
+    else:
+        low_sentence = (
+            "Full positives below 0.60 are listed with each signal in the held-out table below."
+        )
+    scored = ("token_fingerprint", "structural", "rare_artifacts")
+    lower = all(
+        isinstance(_full_auc(heldout, key), (int, float))
+        and isinstance(_full_auc(v1, key), (int, float))
+        and float(_full_auc(heldout, key)) < float(_full_auc(v1, key))
+        for key in scored
+    )
+    lead = "The held-out numbers are lower than v1." if lower else "Held-out and v1 full AUCs follow."
+    jaccard_beats_token_and_structure = (
+        isinstance(jaccard_auc, (int, float))
+        and isinstance(token_auc, (int, float))
+        and isinstance(structural_auc, (int, float))
+        and float(jaccard_auc) > float(token_auc)
+        and float(jaccard_auc) > float(structural_auc)
+    )
+    if jaccard_beats_token_and_structure:
+        baseline_sentence = (
+            f"A simple token-set Jaccard baseline (AUC {jaccard}) beat "
+            f"the token fingerprints signal ({token}) and the structural signal ({structural})."
+        )
+    else:
+        baseline_sentence = (
+            f"Token-set Jaccard AUC is {jaccard}. "
+            f"Token fingerprints are {token} and structural is {structural}."
+        )
+    other_above = [
+        key
+        for key in scored
+        if key != "rare_artifacts"
+        and isinstance(_full_auc(heldout, key), (int, float))
+        and isinstance(jaccard_auc, (int, float))
+        and float(_full_auc(heldout, key)) > float(jaccard_auc)
+    ]
+    rare_above = (
+        isinstance(rare_auc, (int, float))
+        and isinstance(jaccard_auc, (int, float))
+        and float(rare_auc) > float(jaccard_auc)
+        and not other_above
+    )
+    if rare_above:
+        rare_sentence = f"Only rare artifacts ({rare}) edged past that baseline."
+    else:
+        rare_sentence = f"Rare artifacts AUC is {rare}."
+    sentences = [
+        lead,
+        v1_sentence,
+        f"There are only {positive} positive pairs and {negative} negative pairs.",
+        baseline_sentence,
+        rare_sentence,
+        low_sentence,
+    ]
+    return " ".join(sentences) + "\n"
+
+
 def evaluation_block(v1: dict[str, object], heldout: dict[str, object]) -> str:
-    return render_v1_section(v1).rstrip() + "\n\n" + render_heldout_section(heldout).rstrip() + "\n"
+    lead = render_heldout_vs_v1(v1, heldout).rstrip()
+    v1_section = render_v1_section(v1).rstrip()
+    held_section = render_heldout_section(heldout).rstrip()
+    return f"{lead}\n\n{v1_section}\n\n{held_section}\n"
 
 
 def splice(readme: str, block: str) -> str:
