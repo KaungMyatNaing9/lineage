@@ -9,6 +9,8 @@ def test_identical_sets_score_one() -> None:
     weights = {"a": 1.0, "b": 2.0}
     assert weighted_dice(weights, dict(weights)) == 1.0
     assert weighted_containment(weights, weights) == 1.0
+    awkward = {str(index): (index + 1) / 7 for index in range(40)}
+    assert weighted_dice(awkward, dict(awkward)) == 1.0
 
 
 def test_partial_overlap() -> None:
